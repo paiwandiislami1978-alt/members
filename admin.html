@@ -50,6 +50,23 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
 #lock .card{max-width:420px;width:100%;text-align:center}
 #lock input{width:100%;font:inherit;font-size:18px;padding:10px;border-radius:10px;border:1px solid #2a3a4a;background:#0b1118;color:var(--ink);direction:ltr;text-align:center;margin:12px 0}
 #lock button{width:100%;background:var(--acc);color:#04131d}
+.rp{color:#000;font-size:11pt;line-height:1.5;page-break-after:always;break-after:page}
+.rp:last-child{page-break-after:auto;break-after:auto}
+.rp h1{font-size:19pt;margin:0 0 1mm}.rp h2{font-size:13pt;margin:5mm 0 2mm;border-bottom:1.5px solid #0f766e;padding-bottom:1mm;color:#0f766e}
+.rp .sub{color:#444;font-size:10pt;margin-bottom:4mm}
+.rp .top{border-bottom:3px solid #0f766e;padding-bottom:3mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end}
+.rp .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.rp .kp div{border:1px solid #bbb;border-radius:2mm;padding:3mm;text-align:center}
+.rp .kp b{display:block;font-size:20pt;color:#0f766e;line-height:1.2}.rp .kp span{font-size:9.5pt;color:#333}
+.rp table{width:100%;border-collapse:collapse;font-size:10pt}.rp th,.rp td{border:1px solid #999;padding:1.2mm 2mm;color:#000}
+.rp th{background:#e6f2f1}.rp td.c{text-align:center}
+.rp .rbar{height:3.2mm;background:#0f766e;border-radius:1mm}
+.rp .rbg{background:#e5e7eb;border-radius:1mm;width:100%;height:3.2mm;overflow:hidden}
+.rp .two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.rp .ab{columns:2;column-gap:8mm;font-size:10pt}.rp .ab h3{font-size:10.5pt;margin:2mm 0 1mm;break-after:avoid;color:#0f766e}
+.rp .ab ol{margin:0 0 2mm;padding-inline-start:6mm}.rp .ab li{break-inside:avoid}
+.rp .note{font-size:9pt;color:#555;margin-top:5mm;border-top:1px solid #ccc;padding-top:2mm}
+.rp .sig{display:flex;justify-content:space-between;margin-top:14mm;font-size:10pt}.rp .sig div{width:40%;text-align:center;border-top:1px solid #000;padding-top:2mm}
 #printArea{display:none}
 @media print{
   @page{size:A4;margin:9mm}
@@ -88,6 +105,7 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
   <button id="reset" style="background:#7a1f1f;color:#fff">🗑 سڕینەوەی هەموو ئامادەبووان</button>
   <button id="fs">⛶ پڕ بە شاشە</button>
   <button id="print" style="background:#facc15;color:#111">🖨 چاپ / PDF</button>
+  <button id="report" style="background:#0f766e;color:#fff">📊 ڕاپۆرتی کۆتایی</button>
 </header>
 <main>
   <section>
@@ -234,6 +252,38 @@ $('reset').onclick = async () => {
   if (S.api) { try { await fetch(S.api, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: S.token, action: 'reset' }) }); } catch (e) { alert('❌ پەیوەندی نییە، دووبارە هەوڵ بدەرەوە'); return; } }
   att = {}; render(); setTimeout(pull, 1500);
   alert('✅ سڕایەوە. لیستەکە ئێستا بەتاڵە.');
+};
+$('report').onclick = () => {
+  const P = S.people, total = P.length, inList = P.filter(p => att[p.k]), inn = inList.length, out = total - inn;
+  if (!inn && !confirm('هێشتا کەس ئامادە نەبووە. ڕاپۆرتەکە هەر دروست بکرێت؟')) return;
+  const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+  const how = d => /بارکۆد/.test(d || '') ? 'qr' : /دەستی/.test(d || '') ? 'man' : 'face';
+  const M = { face: 0, qr: 0, man: 0 }; inList.forEach(p => M[how(att[p.k].d)]++);
+  const times = inList.map(p => att[p.k].t || '').filter(Boolean).sort();
+  const hm = t => (t || '').slice(11, 16);
+  // ڕیزبەندی کات: هەر ١٥ خولەک
+  const slot = {}; times.forEach(t => { const h = +t.slice(11, 13), m = +t.slice(14, 16), s = String(h).padStart(2, '0') + ':' + String(m - m % 15).padStart(2, '0'); slot[s] = (slot[s] || 0) + 1; });
+  const slots = Object.entries(slot).sort(), mx = Math.max(1, ...slots.map(x => x[1]));
+  const peak = slots.slice().sort((a, b) => b[1] - a[1])[0];
+  const G = {}; for (const p of P) { const g = (G[p.g] = G[p.g] || { all: 0, inn: 0, rem: [] }); g.all++; if (att[p.k]) g.inn++; else g.rem.push(p.k); }
+  const GL = Object.entries(G).sort((a, b) => pct(b[1].inn, b[1].all) - pct(a[1].inn, a[1].all) || b[1].all - a[1].all);
+  const now = new Date(), day = now.toLocaleDateString('en-GB'), clock = now.toTimeString().slice(0, 5);
+  const head = (t) => `<div class="top"><div><h1>${t}</h1><div class="sub">کۆنگرەی 13 — بەرواری ${day}، کاتی ئامادەکردن ${clock}</div></div><div style="font-size:26pt">📋</div></div>`;
+  const mrow = (n, c) => `<tr><td>${n}</td><td class="c">${c}</td><td class="c">${pct(c, inn)}%</td><td style="width:45%"><div class="rbg"><div class="rbar" style="width:${pct(c, inn)}%"></div></div></td></tr>`;
+  let h = `<section class="rp">${head('ڕاپۆرتی ئامادەبوونی ئەندامانی کۆنگرە')}
+  <div class="kp"><div><b>${total}</b><span>کۆی ئەندامان</span></div><div><b>${inn}</b><span>ئامادەبوو</span></div><div><b>${out}</b><span>ئامادە نەبوو</span></div><div><b>${pct(inn, total)}%</b><span>ڕێژەی ئامادەبوون</span></div></div>
+  <div class="two"><div><h2>شێوازی تۆمارکردن</h2><table><tr><th>شێواز</th><th>ژمارە</th><th>ڕێژە</th><th></th></tr>${mrow('ناسینەوەی دەموچاو', M.face)}${mrow('بارکۆدی باج', M.qr)}${mrow('گەڕان بە ناو (دەستی)', M.man)}</table></div>
+  <div><h2>کاتی هاتن</h2><table><tr><td>یەکەم کەس هات</td><td class="c">${hm(times[0]) || '—'}</td></tr><tr><td>دوایین کەس هات</td><td class="c">${hm(times[times.length - 1]) || '—'}</td></tr><tr><td>قەرەباڵغترین کات (١٥ خولەک)</td><td class="c">${peak ? peak[0] + ' — ' + peak[1] + ' کەس' : '—'}</td></tr></table></div></div>
+  <h2>هاتنی ئەندامان بەپێی کات (هەر ١٥ خولەک)</h2><table><tr><th style="width:18mm">کات</th><th style="width:16mm">ژمارە</th><th></th></tr>${slots.map(([s, c]) => `<tr><td class="c">${s}</td><td class="c">${c}</td><td><div class="rbar" style="width:${c / mx * 100}%"></div></td></tr>`).join('') || '<tr><td colspan="3" class="c">—</td></tr>'}</table>
+  </section><section class="rp">${head('ئامادەبوون بەپێی مەڵبەند و ئۆرگان')}
+  <table><tr><th style="width:8mm">ژ</th><th>مەڵبەند / ئۆرگان</th><th style="width:14mm">کۆ</th><th style="width:16mm">ئامادە</th><th style="width:18mm">نەهاتوو</th><th style="width:16mm">ڕێژە</th><th style="width:38mm"></th></tr>
+  ${GL.map(([g, x], i) => `<tr><td class="c">${i + 1}</td><td>${esc(g)}</td><td class="c">${x.all}</td><td class="c">${x.inn}</td><td class="c">${x.all - x.inn}</td><td class="c">${pct(x.inn, x.all)}%</td><td><div class="rbg"><div class="rbar" style="width:${pct(x.inn, x.all)}%"></div></div></td></tr>`).join('')}
+  <tr style="font-weight:700"><td></td><td>کۆی گشتی</td><td class="c">${total}</td><td class="c">${inn}</td><td class="c">${out}</td><td class="c">${pct(inn, total)}%</td><td></td></tr></table>
+  <div class="sig"><div>ئامادەکاری ڕاپۆرت</div><div>لیژنەی ئامادەکاری کۆنگرە</div></div>
+  <div class="note">ئەم ڕاپۆرتە بە شێوەی خۆکار لە سیستەمی ئامادەبوونی کۆنگرەی 13 دروستکراوە.</div></section>`;
+  if (out) h += `<section class="rp">${head('لیستی ئەو ئەندامانەی ئامادە نەبوون (' + out + ')')}<div class="ab">${GL.filter(([, x]) => x.rem.length).map(([g, x]) => `<h3>${esc(g)} (${x.rem.length})</h3><ol>${x.rem.sort((a, b) => a.localeCompare(b)).map(k => '<li>' + esc(k) + '</li>').join('')}</ol>`).join('')}</div></section>`;
+  $('printArea').innerHTML = h;
+  setTimeout(() => window.print(), 500);
 };
 $('print').onclick = () => {
   const order = Object.fromEntries(S.people.map((p, i) => [p.k, p.g]));

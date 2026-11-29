@@ -311,7 +311,7 @@ function post(body) {
 }
 function mark(k, manual) {
   if (att[k]) return false;
-  att[k] = { t: stamp(), d: deviceId + (manual ? ' (دەستی)' : '') };
+  att[k] = { t: stamp(), d: deviceId + (manual === 'qr' ? ' (بارکۆد)' : manual ? ' (دەستی)' : '') };
   save('att_v13', att);
   pending[k] = 'mark'; save('pending_v13', pending);
   const p = people[k] || { g: '' };
@@ -688,7 +688,7 @@ function onQR(s) {
   if (!mem || !people[mem.k]) { if (now - lastUnknown > 3000) { lastUnknown = now; badSound(); banner('❌ بارکۆدەکە نەناسرایەوە', 'bad'); } return; }
   const k = mem.k; if (now - (lastSeen[k] || 0) < 5000) return; lastSeen[k] = now;
   const g = (people[k] || {}).g || '';
-  if (mark(k, true)) { okSound(); banner('✅ بەخێربێیت ' + k + (g ? '\n' + g : '') + '\n(بە بارکۆد)', 'ok'); }
+  if (mark(k, 'qr')) { okSound(); banner('✅ بەخێربێیت ' + k + (g ? '\n' + g : '') + '\n(بە بارکۆد)', 'ok'); }
   else { againSound(); banner('✔ پێشتر تۆمارکراوە: ' + k, 'info'); }
 }
 const facePromise = loadFace().then(() => { rebuildMatcher(); status(`✓ ئامادەیە — ${Object.keys(people).length} ئەندام`); if (bundle) autoStart(); })
