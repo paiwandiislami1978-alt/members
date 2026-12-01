@@ -37,6 +37,11 @@ main{padding:14px;max-width:1100px;margin:auto}
 #banner.ok{background:rgba(22,163,74,.92);opacity:1}#banner.bad{background:rgba(220,38,38,.92);opacity:1}#banner.info{background:rgba(37,99,235,.92);opacity:1}
 #tap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(15,23,32,.85);font-size:clamp(22px,4vw,34px);font-weight:800;cursor:pointer;padding:20px}
 #tap small{font-size:15px;font-weight:400;color:var(--muted);margin-top:8px}
+body.kiosk{overflow:hidden}
+body.kiosk #stage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;border-radius:0;aspect-ratio:auto;z-index:60;margin:0}
+#fsExit{position:absolute;top:12px;left:12px;z-index:3;display:none;background:rgba(0,0,0,.5);color:#fff;border:0;border-radius:50%;width:52px;height:52px;min-height:0;padding:0;font-size:24px;line-height:52px;text-align:center}
+body.kiosk #fsExit{display:block}
+body.kiosk #banner{font-size:clamp(28px,5.5vw,56px);padding:26px 16px calc(26px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--muted);font-size:14px}
 progress{width:100%;height:14px}
@@ -96,12 +101,14 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
       <video id="video" autoplay muted playsinline></video>
       <canvas id="overlay"></canvas>
       <div id="banner"></div>
+      <button id="fsExit" title="دەرچوون لە پڕ بە شاشە">✕</button>
       <div id="tap" class="hide">👆 یەک جار دەست لێرە بدە<br><small>بۆ چالاککردنی کامێرا و دەنگ — پاشان خۆی بەردەوام کاردەکات</small></div>
     </div>
     <div class="card row" style="margin-top:14px;justify-content:center">
       <button id="startBtn">▶ دەستپێکردن</button>
       <button id="stopBtn" class="ghost hide">⏹ وەستان</button>
       <button id="flipBtn" class="ghost">🔄 گۆڕینی کامێرا</button>
+      <button id="fsBtn" class="ghost">⛶ پڕ بە شاشە</button>
     </div>
     <div class="card">
       <h3 style="margin:0 0 8px;font-size:17px">🔎 ئەگەر کامێرا کەسێکی نەناسییەوە، بە ناو بیدۆزەرەوە</h3>
@@ -587,13 +594,26 @@ async function autoStart() {
     ac.resume().catch(() => {});
     await startCam();
     running = true; $('startBtn').classList.add('hide'); $('stopBtn').classList.remove('hide');
+    if (load('kiosk_v13', true) && !$('vKiosk').classList.contains('hide')) setKiosk(true);
     status(matcher ? '🎥 خۆکارانە کاردەکات — بە بەردەم کامێرادا تێپەڕن' : '🎥 کامێرا کراوەیە، بەڵام هیچ ئەندامێک نییە');
     keepAwake(); loop();
   } catch (e) { status(camError(e)); }
   starting = false;
   setTimeout(() => showTap(!running || !soundReady()), 600);
 }
-document.addEventListener('pointerdown', async () => {
+// ---------- پڕ بە شاشە ----------
+const nativeFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+function goNativeFs() { if (nativeFs()) return; const d = document.documentElement; try { const p = (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); if (p && p.catch) p.catch(() => {}); } catch {} }
+function setKiosk(on, persist) {
+  document.body.classList.toggle('kiosk', on);
+  if (persist) save('kiosk_v13', on);
+  if (!on && nativeFs()) { try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch {} }
+}
+$('fsBtn').onclick = () => { setKiosk(true, true); goNativeFs(); };
+$('fsExit').onclick = e => { e.stopPropagation(); setKiosk(false, true); };
+document.addEventListener('pointerdown', async e => {
+  if (e.target && e.target.id === 'fsExit') return;
+  if (document.body.classList.contains('kiosk')) goNativeFs();
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
   try { await ac.resume(); } catch {}
   if (!running && !manualStop) await autoStart();
@@ -609,7 +629,7 @@ document.addEventListener('visibilitychange', async () => {
 $('startBtn').onclick = async () => { manualStop = false; await autoStart(); };
 $('stopBtn').onclick = () => {
   manualStop = true; running = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
-  $('stopBtn').classList.add('hide'); $('startBtn').classList.remove('hide');
+  $('stopBtn').classList.add('hide'); $('startBtn').classList.remove('hide'); setKiosk(false);
   const c = $('overlay'); c.getContext('2d').clearRect(0, 0, c.width, c.height); status('⏹ وەستا');
 };
 $('flipBtn').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; if (running) try { await startCam(); } catch (e) { status(camError(e)); } };
