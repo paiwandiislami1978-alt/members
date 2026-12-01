@@ -16,6 +16,7 @@ header h1{margin:0;font-size:21px;flex:1}
 button{font:inherit;font-weight:600;min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:#26394b;color:var(--ink);cursor:pointer}
 button.pri{background:#0f766e;color:#fff}button.y{background:#facc15;color:#111}button.x{background:transparent;color:#f87171;min-height:34px;padding:2px 8px}
 main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px}
+.card[id]{scroll-margin-top:80px}
 .card{background:var(--card);border-radius:16px;padding:16px}
 .card h2{margin:0 0 4px;font-size:19px}.card .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
 label{display:block;font-size:14px;color:var(--muted);margin-bottom:3px}
@@ -139,7 +140,7 @@ const presentN = () => Object.keys(ATT).filter(k => PEOPLE.some(p => p.k === k))
 const presentIn = g => PEOPLE.filter(p => p.g === g && ATT[p.k]).length;
 function candTable(path) {
   const list = getP(R, path);
-  return `<table><tr><th>ناوی کاندید</th><th>ژمارەی دەنگ</th><th></th></tr>${list.map((c, i) => `<tr><td>${inp(`${path}.${i}.n`, 'ناو بنووسە یان هەڵبژێرە')}</td><td class="num">${inp(`${path}.${i}.v`, '0', 'number')}</td><td><button class="x" data-del="${path}.${i}">✕</button></td></tr>`).join('')}</table>
+  return `<p class="hint" style="margin:0 0 6px">✏️ دەتوانیت ناو و ژمارەی دەنگ هەر کاتێک بگۆڕیت — بۆ سڕینەوەی کاندید ✕ دابگرە.</p><table><tr><th style="width:34px">ژ</th><th>ناوی کاندید</th><th>ژمارەی دەنگ</th><th style="width:150px">ڕێژە</th><th></th></tr>${list.map((c, i) => `<tr><td class="muted">${i + 1}</td><td>${inp(`${path}.${i}.n`, 'ناو بنووسە یان هەڵبژێرە')}</td><td class="num">${inp(`${path}.${i}.v`, '0', 'number')}</td><td data-pc="${path}" data-i="${i}" style="font-size:14px;white-space:nowrap"></td><td><button class="x" data-del="${path}.${i}" title="سڕینەوەی کاندید">✕</button></td></tr>`).join('')}</table>
   <button data-add="${path}" data-tpl="cand">➕ کاندیدی نوێ</button>`;
 }
 function rank(cands) { return cands.filter(c => (c.n || '').trim()).map(c => ({ n: c.n.trim(), v: N(c.v) })).sort((a, b) => b.v - a.v); }
@@ -152,7 +153,23 @@ function councilRes() {
   return { seats, voters: N(C.voters), invalid: N(C.invalid), rk, winners: seats ? rk.slice(0, seats) : [] };
 }
 function bylawRes(b) { const y = N(b.yes), n = N(b.no), a = N(b.abs), tot = y + n + a; return { y, n, a, tot, pass: y > n, py: pct(y, tot) }; }
+function pcBase(path) {
+  if (path === 'leader.cands') return leaderRes().valid;
+  if (path === 'council.cands') return N(R.council.voters);
+  const m = /^branches\.(.+)\.cands$/.exec(path); if (m) { const B = R.branches[m[1]]; return Math.max(0, N(B.voters) - N(B.invalid)); }
+  return 0;
+}
+function livePct() {
+  document.querySelectorAll('[data-pc]').forEach(td => {
+    const path = td.dataset.pc, list = getList(path), c = list[+td.dataset.i]; if (!c) return;
+    const sum = list.reduce((a, x) => a + N(x.v), 0), base = pcBase(path) || sum, v = N(c.v), p = pct(v, base);
+    const rk = rank(list), seats = path === 'council.cands' ? N(R.council.seats) : 1;
+    const win = v > 0 && rk.slice(0, seats).some(x => x.n === (c.n || '').trim() && x.v === v);
+    td.innerHTML = c.v === '' ? '' : `${win ? '🏆 ' : ''}<b>${p}%</b><div style="height:6px;background:#0b1118;border-radius:3px;margin-top:3px"><div style="height:6px;border-radius:3px;background:${win ? 'var(--ok)' : 'var(--acc)'};width:${Math.min(100, p)}%"></div></div>`;
+  });
+}
 function liveRes() {
+  livePct();
   const pr = presentN();
   // ڕابەر
   const l = leaderRes();
@@ -174,6 +191,7 @@ function render() {
   const pr = presentN();
   const br = Object.keys(R.branches);
   $('app').innerHTML = `
+  <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px"><b style="margin-inline-end:6px">🗳 ڕاستەوخۆ بڕۆ بۆ دەنگدان:</b><button data-go="s4" class="pri">ڕابەری گشتی</button><button data-go="s5" class="pri">ئەنجومەنی سەرکردایەتی</button><button data-go="s6" class="pri">بەرپرسی مەڵبەندەکان</button></div>
   <div class="card"><h2>١. زانیاری گشتی</h2><p class="hint">ئامادەبووان لە لیستی هاوبەشەوە دێت: <b>${pr}</b> لە ${PEOPLE.length} ئەندام (${pct(pr, PEOPLE.length)}%) <button id="refAtt" style="min-height:30px;padding:0 10px;font-size:13px">🔄 نوێکردنەوە</button></p>
     <div class="grid"><div><label>ناوی کۆنگرە</label>${inp('info.name')}</div><div><label>بەروار</label>${inp('info.date', '', 'date')}</div><div><label>شوێن / هۆڵ</label>${inp('info.place', 'ناوی هۆڵ و شار')}</div>
     <div><label>کاتی دەستپێک</label>${inp('info.start', '', 'time')}</div><div><label>کاتی کۆتایی</label>${inp('info.end', '', 'time')}</div></div>
@@ -191,15 +209,15 @@ function render() {
     ${R.bylaws.map((b, i) => `<tr><td>${inp(`bylaws.${i}.title`)}</td><td>${sel(`bylaws.${i}.method`, ['ئاشکرا', 'نهێنی'])}</td><td class="num">${inp(`bylaws.${i}.yes`, '0', 'number')}</td><td class="num">${inp(`bylaws.${i}.no`, '0', 'number')}</td><td class="num">${inp(`bylaws.${i}.abs`, '0', 'number')}</td><td data-rby="${i}" style="font-size:14px"></td><td><button class="x" data-del="bylaws.${i}">✕</button></td></tr>`).join('')}</table>
     <button data-add="bylaws" data-tpl="bylaw">➕ بابەتی نوێ</button></div>
 
-  <div class="card"><h2>٤. دەنگدان بۆ پۆستی ڕابەری گشتی</h2>
+  <div class="card" id="s4"><h2>٤. دەنگدان بۆ پۆستی ڕابەری گشتی</h2>
     <div class="grid"><div><label>شێوازی دەنگدان</label>${sel('leader.method', ['نهێنی', 'ئاشکرا'])}</div><div><label>ژمارەی دەنگدەران</label>${inp('leader.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('leader.invalid', '0', 'number')}</div><div><label>دەنگی سپی</label>${inp('leader.blank', '0', 'number')}</div></div>
     <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان</h3>${candTable('leader.cands')}<div id="rLeader" class="res"></div></div>
 
-  <div class="card"><h2>٥. دەنگدان بۆ ئەندامانی ئەنجومەنی سەرکردایەتی</h2>
+  <div class="card" id="s5"><h2>٥. دەنگدان بۆ ئەندامانی ئەنجومەنی سەرکردایەتی</h2>
     <div class="grid"><div><label>ژمارەی کورسییەکان</label>${inp('council.seats', '0', 'number')}</div><div><label>ژمارەی دەنگدەران</label>${inp('council.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('council.invalid', '0', 'number')}</div></div>
     <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان</h3>${candTable('council.cands')}<div id="rCouncil" class="res"></div></div>
 
-  <div class="card"><h2>٦. دەنگدان بۆ بەرپرسی مەڵبەندەکان</h2><p class="hint">بۆ هەر مەڵبەندێک کاندیدان و دەنگەکان جیا بنووسە.</p>
+  <div class="card" id="s6"><h2>٦. دەنگدان بۆ بەرپرسی مەڵبەندەکان</h2><p class="hint">بۆ هەر مەڵبەندێک کاندیدان و دەنگەکان جیا بنووسە.</p>
     ${br.map(g => `<details class="br" open><summary>${esc(g)} <button class="x" data-delbr="${esc(g)}" style="float:left">✕ لابردن</button></summary>
       <div class="grid" style="margin:8px 0"><div><label>ژمارەی دەنگدەران</label>${inp(`branches.${g}.voters`, '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp(`branches.${g}.invalid`, '0', 'number')}</div></div>
       ${candTable(`branches.${g}.cands`)}<div class="res" data-rbr="${esc(g)}"></div></details>`).join('')}
@@ -221,6 +239,7 @@ $('app').addEventListener('input', e => { const p = e.target.dataset.p; if (!p) 
 $('app').addEventListener('change', e => { const p = e.target.dataset.p; if (!p) return; setVal(p, e.target.value); persist(); liveRes(); });
 $('app').addEventListener('click', e => {
   const t = e.target;
+  if (t.dataset.go) { $(t.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (t.id === 'refAtt') { pullAtt().then(render); return; }
   if (t.dataset.add) { getList(t.dataset.add).push(TPL[t.dataset.tpl]()); persist(); render(); return; }
   if (t.dataset.del) { const p = t.dataset.del, i = +p.split('.').pop(), lp = p.slice(0, p.lastIndexOf('.')); getList(lp).splice(i, 1); persist(); render(); return; }
