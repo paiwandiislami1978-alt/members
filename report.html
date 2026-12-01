@@ -53,7 +53,7 @@ details.br summary{cursor:pointer;font-weight:600}
 .rp .box{border:1px solid #bbb;border-radius:2mm;padding:2.5mm 3mm;margin:2mm 0;white-space:pre-wrap}
 .rp .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px double #0f766e;padding:12mm}
 .rp .cover h1{font-size:28pt;color:#0f766e;margin-bottom:4mm}.rp .cover .sub{font-size:13pt;margin:1mm}
-.rp .sig{display:flex;justify-content:space-between;margin-top:16mm;font-size:10pt}.rp .sig div{width:40%;text-align:center;border-top:1px solid #000;padding-top:2mm}
+.rp .sig{display:flex;justify-content:space-between;gap:8mm;margin-top:18mm;font-size:10pt}.rp .sig div{flex:1;text-align:center;border-top:1px solid #000;padding-top:2mm}
 @media print{
   @page{size:A4;margin:12mm 11mm}
   body{background:#fff!important;color:#000!important}
@@ -114,7 +114,7 @@ async function pullAtt() {
 // ---------- داتا ----------
 const KEY = 'kongre_report_v1';
 const blank = () => ({
-  info: { name: 'کۆنگرەی سیانزەیەم', date: new Date().toLocaleDateString('en-CA'), place: '', start: '', end: '', presidium: '', notes: '' },
+  info: { name: 'کۆنگرەی سیانزەیەم', date: new Date().toLocaleDateString('en-CA'), place: '', start: '', end: '', chair: '', m1: '', m2: '', notes: '' },
   agenda: [{ t: '', title: 'دەستپێک و خوێندنەوەی ئایەتێک لە قورئانی پیرۆز', who: '', note: '' }],
   bylaws: [{ title: 'پەیڕەوی ناوخۆ', method: 'ئاشکرا', yes: '', no: '', abs: '' }],
   leader: { method: 'نهێنی', voters: '', invalid: '', blank: '', cands: [{ n: '', v: '' }] },
@@ -177,7 +177,8 @@ function render() {
   <div class="card"><h2>١. زانیاری گشتی</h2><p class="hint">ئامادەبووان لە لیستی هاوبەشەوە دێت: <b>${pr}</b> لە ${PEOPLE.length} ئەندام (${pct(pr, PEOPLE.length)}%) <button id="refAtt" style="min-height:30px;padding:0 10px;font-size:13px">🔄 نوێکردنەوە</button></p>
     <div class="grid"><div><label>ناوی کۆنگرە</label>${inp('info.name')}</div><div><label>بەروار</label>${inp('info.date', '', 'date')}</div><div><label>شوێن / هۆڵ</label>${inp('info.place', 'ناوی هۆڵ و شار')}</div>
     <div><label>کاتی دەستپێک</label>${inp('info.start', '', 'time')}</div><div><label>کاتی کۆتایی</label>${inp('info.end', '', 'time')}</div></div>
-    <div style="margin-top:10px"><label>دەستەی سەرۆکایەتی کۆنگرە</label>${area('info.presidium', 'سەرۆک، جێگر، نووسەر…')}</div>
+    <h3 style="font-size:16px;margin:14px 0 6px">لیژنەی باڵای ئامادەکاری کۆنگرە</h3>
+    <div class="grid"><div><label>سەرۆکی لیژنە</label>${inp('info.chair', 'ناو')}</div><div><label>ئەندام</label>${inp('info.m1', 'ناو')}</div><div><label>ئەندام</label>${inp('info.m2', 'ناو')}</div></div>
     <div style="margin-top:10px"><label>پوختەیەک لەسەر ڕۆژی کۆنگرە</label>${area('info.notes', 'کەشوهەوای کۆنگرە، ڕووداوە گرنگەکان، میوانان…')}</div></div>
 
   <div class="card"><h2>٢. بەرنامە و کارەکانی ڕۆژی کۆنگرە</h2><p class="hint">هەر بڕگەیەکی بەرنامەکە لە هێڵێکدا.</p>
@@ -286,7 +287,7 @@ function makeReport() {
     <tr><td>ئەنجومەنی سەرکردایەتی</td><td>${c.winners.length ? `${c.winners.length} ئەندام هەڵبژێردران` : '—'}</td></tr>
     <tr><td>بەرپرسی مەڵبەندەکان</td><td>${Object.keys(R.branches).length ? `${Object.values(R.branches).filter(B => rank(B.cands).length).length} مەڵبەند` : '—'}</td></tr>
     <tr><td>بابەتەکانی پەیڕەو و بڕیار</td><td>${R.bylaws.filter(b => bylawRes(b).tot).length ? `${R.bylaws.filter(b => bylawRes(b).tot && bylawRes(b).pass).length} پەسەند لە ${R.bylaws.filter(b => bylawRes(b).tot).length}` : '—'}</td></tr></table>
-    ${I.presidium ? `<h2>دەستەی سەرۆکایەتی کۆنگرە</h2><div class="box">${esc(I.presidium)}</div>` : ''}
+    ${I.chair || I.m1 || I.m2 ? `<h2>لیژنەی باڵای ئامادەکاری کۆنگرە</h2><table><tr><th style="width:35%">پۆست</th><th>ناو</th></tr><tr><td>سەرۆکی لیژنە</td><td>${esc(I.chair)}</td></tr><tr><td>ئەندام</td><td>${esc(I.m1)}</td></tr><tr><td>ئەندام</td><td>${esc(I.m2)}</td></tr></table>` : ''}
     ${I.notes ? `<h2>پوختەی ڕۆژی کۆنگرە</h2><div class="box">${esc(I.notes)}</div>` : ''}`);
   // ٢. ئامادەبوون
   const gs = GROUPS.map(g => ({ g, all: PEOPLE.filter(p => p.g === g).length, inn: presentIn(g) })).sort((a, b) => pct(b.inn, b.all) - pct(a.inn, a.all));
@@ -322,7 +323,8 @@ function makeReport() {
   const E = R.eval;
   h += sec('٨. هەڵسەنگاندنی گشتی', `<h2>هەڵسەنگاندنی ژمارەیی</h2><ul class="ev">${evaluate().map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${E.strong ? `<h2>خاڵە بەهێزەکان</h2><div class="box">${esc(E.strong)}</div>` : ''}${E.weak ? `<h2>خاڵە لاوازەکان و کێشەکان</h2><div class="box">${esc(E.weak)}</div>` : ''}${E.recs ? `<h2>پێشنیار بۆ داهاتوو</h2><div class="box">${esc(E.recs)}</div>` : ''}
-    <div class="sig"><div>لیژنەی ئامادەکاری کۆنگرە</div><div>دەستەی سەرۆکایەتی کۆنگرە</div></div>`);
+    <h2 style="margin-top:10mm">لیژنەی باڵای ئامادەکاری کۆنگرە</h2>
+    <div class="sig"><div>سەرۆکی لیژنە<br>${esc(I.chair)}</div><div>ئەندام<br>${esc(I.m1)}</div><div>ئەندام<br>${esc(I.m2)}</div></div>`);
   $('printArea').innerHTML = h;
   setTimeout(() => window.print(), 500);
 }
