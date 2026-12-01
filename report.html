@@ -130,6 +130,7 @@ const blank = () => ({
 });
 let R = Object.assign(blank(), load(KEY, {}));
 if (!R.heads) R.heads = HEADS0();
+R.council.seats = '14'; R.heads.seats = '9';
 if (!R.v2) { if (R.council.seats === '') R.council.seats = '14'; R.v2 = 1; }
 const N = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
 const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
@@ -151,19 +152,29 @@ function candTable(path) {
   <button data-add="${path}" data-tpl="cand">➕ کاندیدی نوێ</button>`;
 }
 function rank(cands) { return cands.filter(c => (c.n || '').trim()).map(c => ({ n: c.n.trim(), v: N(c.v) })).sort((a, b) => b.v - a.v); }
-function headsBase() { return N(R.heads.voters) || N(R.council.voters) || presentN(); }
 function headsRes() {
-  const rows = R.heads.rows.filter(r => (r.n || '').trim()).map(r => ({ n: r.n.trim(), g: (r.g || '').trim(), v: N(r.v) }));
-  const byG = {}; rows.forEach(r => { (byG[r.g] = byG[r.g] || []).push(r); });
-  Object.values(byG).forEach(a => a.sort((x, y) => y.v - x.v));
-  const winners = Object.values(byG).map(a => a[0]).filter(w => w.v > 0); const ties = Object.entries(byG).filter(([, a]) => a[1] && a[1].v === a[0].v && a[0].v).map(([g]) => g);
-  return { rows, byG, winners, ties, base: headsBase() };
+  const rows = R.heads.rows.filter(r => (r.n || '').trim()).map(r => ({ n: r.n.trim(), g: (r.g || '').trim() }));
+  return { rows, winners: rows };
 }
 function headsTable() {
   const H = R.heads;
-  return `<p class="hint" style="margin:0 0 6px">✏️ ناو و مەڵبەند دوو خانەی جیان لە تەنیشت یەک — هەردووکیان دەگۆڕدرێن. بۆ سڕینەوە ✕ دابگرە. ئەگەر مەڵبەندێک زیاتر لە کاندیدێکی هەبوو، ئەوەی دەنگی زیاترە 🏆 دەبات.</p>
-  <table><tr><th style="width:34px">ژ</th><th>ناوی کاندید</th><th>مەڵبەند</th><th>ژمارەی دەنگ</th><th style="width:150px">ڕێژە</th><th></th></tr>${H.rows.map((r, i) => `<tr><td class="muted">${i + 1}</td><td>${inp(`heads.rows.${i}.n`, 'ناوی کاندید')}</td><td>${inp(`heads.rows.${i}.g`, 'مەڵبەند')}</td><td class="num">${inp(`heads.rows.${i}.v`, '0', 'number')}</td><td data-hp="${i}" style="font-size:14px;white-space:nowrap"></td><td><button class="x" data-del="heads.rows.${i}" title="سڕینەوە">✕</button></td></tr>`).join('')}</table>
-  <button data-add="heads.rows" data-tpl="head">➕ کاندید / مەڵبەندی نوێ</button>`;
+  return `<p class="hint" style="margin:0 0 6px">✏️ ناو و مەڵبەند دوو خانەی جیان لە تەنیشت یەک — هەردووکیان دەگۆڕدرێن. بۆ سڕینەوە ✕ دابگرە.</p>
+  <table><tr><th style="width:34px">ژ</th><th>ناوی بەرپرس</th><th>مەڵبەند</th><th style="width:40px"></th></tr>${H.rows.map((r, i) => `<tr><td class="muted">${i + 1}</td><td>${inp(`heads.rows.${i}.n`, 'ناو')}</td><td>${inp(`heads.rows.${i}.g`, 'مەڵبەند')}</td><td><button class="x" data-del="heads.rows.${i}" title="سڕینەوە">✕</button></td></tr>`).join('')}</table>
+  <button data-add="heads.rows" data-tpl="head">➕ ناو / مەڵبەندی نوێ</button>`;
+}
+const RES_N = 2;
+function finalRes() {
+  const c = councilRes(), cs = 14, top = c.rk.filter(x => x.v > 0), hr = headsRes();
+  const council = top.slice(0, cs), reserve = top.slice(cs, cs + RES_N);
+  const tie14 = top.length > cs && top[cs - 1].v === top[cs].v, tieR = top.length > cs + RES_N && top[cs + RES_N - 1].v === top[cs + RES_N].v;
+  return { council, heads: hr.rows.slice(0, 9), reserve, tie14, tieR, extraHeads: Math.max(0, hr.rows.length - 9) };
+}
+function finalTable(f, print) {
+  const rows = [...f.council.map(x => [x.n, 'ئەندامی ئەنجومەن', x.v, 'c']), ...f.heads.map(x => [x.n, x.g || 'بەرپرسی مەڵبەند', '—', 'h'])];
+  const cls = t => print ? '' : t === 'c' ? ' style="color:var(--ok)"' : '';
+  return `<table><tr><th style="width:34px">ژ</th><th>ناو</th><th>کورسی / مەڵبەند</th><th style="width:90px">دەنگ</th></tr>
+    ${rows.map((r, i) => `<tr class="${print ? 'win' : ''}"><td class="${print ? 'c' : 'muted'}">${i + 1}</td><td><b>${esc(r[0])}</b></td><td${cls(r[3])}>${esc(r[1])}</td><td class="c">${r[2]}</td></tr>`).join('')}
+    ${f.reserve.map((r, i) => `<tr><td class="${print ? 'c' : 'muted'}">یەدەگ ${i + 1}</td><td>${esc(r.n)}</td><td>کورسی یەدەگ</td><td class="c">${r.v}</td></tr>`).join('')}</table>`;
 }
 function leaderRes() {
   const L = R.leader, voters = N(L.voters), valid = Math.max(0, voters - N(L.invalid) - N(L.blank)), rk = rank(L.cands), sum = rk.reduce((a, c) => a + c.v, 0);
@@ -191,15 +202,11 @@ function livePct() {
 }
 function liveRes() {
   livePct();
-  const hr = headsRes();
-  document.querySelectorAll('[data-hp]').forEach(td => {
-    const r = R.heads.rows[+td.dataset.hp]; if (!r) return; const v = N(r.v), p = pct(v, hr.base);
-    const win = v > 0 && hr.winners.some(w => w.n === (r.n || '').trim() && w.g === (r.g || '').trim() && w.v === v);
-    td.innerHTML = r.v === '' ? '' : `${win ? '🏆 ' : ''}<b>${p}%</b><div style="height:6px;background:#0b1118;border-radius:3px;margin-top:3px"><div style="height:6px;border-radius:3px;background:${win ? 'var(--ok)' : 'var(--acc)'};width:${Math.min(100, p)}%"></div></div>`;
-  });
-  if ($('rHeads')) { const cs = N(R.council.seats), hs = N(R.heads.seats), got = hr.winners.length;
-    $('rHeads').innerHTML = `ڕێژەکان بەپێی <b>${hr.base}</b> دەنگدەرە${N(R.heads.voters) ? '' : ' (ژمارەی دەنگدەرانی ئەم بەشە نەنووسراوە، بۆیە ' + (N(R.council.voters) ? 'دەنگدەرانی ئەنجومەن' : 'ئامادەبووان') + ' بەکارهات)'}.<br>بەرپرسی دەرچوو (🏆): <b>${got}</b> لە ${hs} کورسی` + (got < hs ? ` — <span class="warn">${hs - got} کورسی ماوە</span>` : got > hs ? ` — <span class="warn">⚠ لە ژمارەی کورسی زیاترە</span>` : ' ✓') +
-      (hr.ties.length ? `<br><span class="warn">⚠ یەکسانی دەنگ لە: ${hr.ties.map(esc).join('، ')}</span>` : '') + `<br>کۆی کورسییەکان: ${cs} ئەنجومەن + ${hs} مەڵبەند = <b>${cs + hs}</b>`; }
+  if ($('rFinal')) { const f = finalRes();
+    $('rFinal').innerHTML = finalTable(f) + `<div class="res">پڕکراوە: <b>${f.council.length}</b> لە 14 کورسی ئەنجومەن + <b>${f.heads.length}</b> لە 9 کورسی مەڵبەند = <b>${f.council.length + f.heads.length}</b> لە 23 — یەدەگ: <b>${f.reserve.length}</b> لە 2` +
+      (f.tie14 ? `<br><span class="warn">⚠ لە کورسی 14دا یەکسانی دەنگ هەیە، پێویستی بە یەکلاکردنەوە هەیە.</span>` : '') + (f.tieR ? `<br><span class="warn">⚠ لە کورسی یەدەگی دووەمدا یەکسانی دەنگ هەیە.</span>` : '') +
+      (f.extraHeads ? `<br><span class="warn">⚠ ${f.extraHeads} ناو لە لیستی مەڵبەندەکان زیاترە لە 9 کورسی.</span>` : '') + `</div>`; }
+  if ($('rHeads')) $('rHeads').innerHTML = `ژمارەی ناوەکان: <b>${headsRes().rows.length}</b> لە 9 کورسی`;
   const pr = presentN();
   // ڕابەر
   const l = leaderRes();
@@ -209,8 +216,8 @@ function liveRes() {
     (l.sum > l.valid && l.valid ? `<br><span class="warn">⚠ کۆی دەنگی کاندیدەکان (${l.sum}) لە دەنگی دروست زیاترە، دووبارە بپشکنە.</span>` : '') +
     (l.voters > pr && pr ? `<br><span class="warn">⚠ ژمارەی دەنگدەران لە ئامادەبووان زیاترە.</span>` : '') : 'ژمارەی دەنگدەران بنووسە بۆ ئەوەی ئەنجام دەربکەوێت.');
   const c = councilRes();
-  $('rCouncil') && ($('rCouncil').innerHTML = c.voters ? `بەشداری: <b>${c.voters}</b> لە ${pr} (${pct(c.voters, pr)}%)` + (c.winners.length ? `<br>🏆 دەرچووان (${c.winners.length} کورسی): ${c.winners.map(w => `<b>${esc(w.n)}</b> (${w.v})`).join('، ')}` : '') +
-    (c.seats && c.rk.length > c.seats && c.rk[c.seats - 1].v === c.rk[c.seats].v ? `<br><span class="warn">⚠ یەکسانی دەنگ لە دوایین کورسیدا هەیە (${c.rk[c.seats - 1].v} دەنگ).</span>` : '') : 'ژمارەی کورسی و دەنگدەران بنووسە.');
+  $('rCouncil') && ($('rCouncil').innerHTML = `ژمارەی کاندیدان: <b>${c.rk.length}</b><br>` + (c.voters ? `بەشداری: <b>${c.voters}</b> لە ${pr} (${pct(c.voters, pr)}%)` + (c.winners.length ? `<br>🏆 دەرچووان (${c.winners.length} کورسی): ${c.winners.map(w => `<b>${esc(w.n)}</b> (${w.v})`).join('، ')}` : '') +
+    (c.seats && c.rk.length > c.seats && c.rk[c.seats - 1].v === c.rk[c.seats].v ? `<br><span class="warn">⚠ یەکسانی دەنگ لە دوایین کورسیدا هەیە (${c.rk[c.seats - 1].v} دەنگ).</span>` : '') : 'ژمارەی دەنگدەران بنووسە بۆ ئەوەی ڕێژەکان دروست بن.'));
   document.querySelectorAll('[data-rbr]').forEach(el => {
     const g = el.dataset.rbr, B = R.branches[g]; if (!B) return; const rk = rank(B.cands), pg = presentIn(g), v = N(B.voters);
     el.innerHTML = `ئامادەبووی ئەم مەڵبەندە: ${pg}` + (v ? ` — بەشداری: <b>${v}</b> (${pct(v, pg)}%)` : '') + (rk[0] ? `<br>🏆 <b>${esc(rk[0].n)}</b> بە ${rk[0].v} دەنگ` + (rk[1] && rk[1].v === rk[0].v ? ' <span class="warn">⚠ یەکسانی</span>' : '') : '');
@@ -218,6 +225,7 @@ function liveRes() {
   document.querySelectorAll('[data-rby]').forEach(el => { const b = R.bylaws[+el.dataset.rby]; if (!b) return; const r = bylawRes(b); el.innerHTML = r.tot ? (r.pass ? `<b>✓ پەسەند کرا</b> ${r.py}%` : `<span class="warn">✕ پەسەند نەکرا</span> ${r.py}%`) : ''; });
 }
 function render() {
+  while (R.council.cands.length < 14) R.council.cands.push({ n: '', v: '' });
   const pr = presentN();
   const br = Object.keys(R.branches);
   $('app').innerHTML = `
@@ -243,14 +251,16 @@ function render() {
     <div class="grid"><div><label>شێوازی دەنگدان</label>${sel('leader.method', ['نهێنی', 'ئاشکرا'])}</div><div><label>ژمارەی دەنگدەران</label>${inp('leader.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('leader.invalid', '0', 'number')}</div><div><label>دەنگی سپی</label>${inp('leader.blank', '0', 'number')}</div></div>
     <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان</h3>${candTable('leader.cands')}<div id="rLeader" class="res"></div></div>
 
-  <div class="card" style="padding:10px 14px"><b>🪑 کۆی کورسییەکانی ئەنجومەنی سەرکردایەتی: ${N(R.council.seats) + N(R.heads.seats)}</b> — ${N(R.council.seats)} کورسی بۆ ئەندامانی ئەنجومەن (بەشی ٥) + ${N(R.heads.seats)} کورسی بۆ بەرپرسی مەڵبەندەکان (بەشی ٦)</div>
+  <div class="card" style="padding:10px 14px"><b>🪑 کۆی کورسییەکانی ئەنجومەنی سەرکردایەتی: 23</b> — 14 کورسی بۆ ئەندامانی ئەنجومەن (بەشی ٥) + 9 کورسی بۆ بەرپرسی مەڵبەندەکان (بەشی ٦) + 2 کورسی یەدەگ</div>
   <div class="card" id="s5"><h2>٥. لیستی ئەندامانی ئەنجومەنی سەرکردایەتی</h2>
-    <div class="grid"><div><label>ژمارەی کورسییەکان</label>${inp('council.seats', '14', 'number')}</div><div><label>ژمارەی دەنگدەران</label>${inp('council.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('council.invalid', '0', 'number')}</div></div>
-    <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان، ژمارەی دەنگ و ڕێژە</h3>${candTable('council.cands')}<div id="rCouncil" class="res"></div></div>
+    <div class="grid"><div><label>ژمارەی دەنگدەران</label>${inp('council.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('council.invalid', '0', 'number')}</div></div>
+    <div style="margin-top:10px">${candTable('council.cands')}</div><div id="rCouncil" class="res"></div></div>
 
   <div class="card" id="s6"><h2>٦. لیستی بەرپرسی مەڵبەندەکان</h2>
-    <div class="grid"><div><label>ژمارەی کورسییەکان</label>${inp('heads.seats', '9', 'number')}</div><div><label>ژمارەی دەنگدەران</label>${inp('heads.voters', '0', 'number')}</div></div>
-    <h3 style="font-size:16px;margin:12px 0 4px">ناوی کاندید و مەڵبەند</h3>${headsTable()}<div id="rHeads" class="res"></div></div>
+    ${headsTable()}<div id="rHeads" class="res"></div></div>
+
+  <div class="card" id="s6b"><h2>🏆 ئەنجامی کۆتایی — 23 کورسی و 2 کورسی یەدەگ</h2><p class="hint">خۆکارانە ڕیز دەکرێت: ئەو 14 کەسەی زۆرترین دەنگیان هێناوە، پاشان 9 بەرپرسی مەڵبەندەکان، پاشان 2 یەدەگ (کاندیدی ژمارە 15 و 16 بەپێی دەنگ).</p>
+    <div id="rFinal"></div></div>
 
   <div class="card"><h2>٧. هەڵسەنگاندن و پێشنیار</h2><p class="hint">ڕاپۆرتەکە خۆی هەڵسەنگاندنێکی ژمارەیی دەنووسێت؛ ئێرە بۆ بۆچوونی لیژنەیە.</p>
     <label>خاڵە بەهێزەکان</label>${area('eval.strong')}<label style="margin-top:8px">خاڵە لاوازەکان و کێشەکان</label>${area('eval.weak')}<label style="margin-top:8px">پێشنیار بۆ داهاتوو</label>${area('eval.recs')}</div>`;
@@ -307,10 +317,7 @@ function evaluate() {
     if (c.rk.length > c.seats && c.rk[c.seats - 1].v === c.rk[c.seats].v) out.push(`لە دوایین کورسیدا یەکسانی دەنگ هەبوو (${c.rk[c.seats - 1].v} دەنگ) و پێویستی بە یەکلاکردنەوە هەیە.`);
   }
   const hr = headsRes();
-  if (hr.rows.length && hr.rows.some(r => r.v)) {
-    const hs = N(R.heads.seats); out.push(`بۆ بەرپرسی مەڵبەندەکان ${hr.rows.length} کاندید بۆ ${hs} کورسی هەبوون و ${hr.winners.length} بەرپرس دیاری کران${hr.winners.length < hs ? `؛ ${hs - hr.winners.length} کورسی هێشتا پڕ نەکراوەتەوە` : ''}.`);
-    if (hr.ties.length) out.push(`لەم مەڵبەندانەدا یەکسانی دەنگ هەبوو: ${hr.ties.join('، ')}.`);
-  }
+  if (hr.rows.length) out.push(`${hr.rows.length} بەرپرسی مەڵبەند بۆ 9 کورسی مەڵبەندەکان دیاری کران${hr.rows.length < 9 ? `؛ ${9 - hr.rows.length} کورسی هێشتا پڕ نەکراوەتەوە` : ''}.`);
   return out;
 }
 
@@ -331,8 +338,8 @@ function makeReport() {
     <table><tr><th>بڕگە</th><th>ئەنجام</th></tr>
     <tr><td>ڕابەری گشتی</td><td>${l.win ? `<b>${esc(l.win.n)}</b> — ${l.win.v} دەنگ (${pct(l.win.v, l.valid)}%)` : '—'}</td></tr>
     <tr><td>ئەنجومەنی سەرکردایەتی</td><td>${c.winners.length ? `${c.winners.length} ئەندام هەڵبژێردران` : '—'}</td></tr>
-    <tr><td>بەرپرسی مەڵبەندەکان</td><td>${headsRes().winners.length ? `${headsRes().winners.length} بەرپرس لە ${N(R.heads.seats)} کورسی` : '—'}</td></tr>
-    <tr><td>کۆی کورسییەکانی ئەنجومەنی سەرکردایەتی</td><td>${N(R.council.seats) + N(R.heads.seats)} (${N(R.council.seats)} ئەنجومەن + ${N(R.heads.seats)} مەڵبەند)</td></tr>
+    <tr><td>بەرپرسی مەڵبەندەکان</td><td>${headsRes().rows.length ? `${headsRes().rows.length} بەرپرس لە 9 کورسی` : '—'}</td></tr>
+    <tr><td>کۆی کورسییەکانی ئەنجومەنی سەرکردایەتی</td><td>23 (14 ئەنجومەن + 9 مەڵبەند) + 2 یەدەگ</td></tr>
     <tr><td>بابەتەکانی پەیڕەو و بڕیار</td><td>${R.bylaws.filter(b => bylawRes(b).tot).length ? `${R.bylaws.filter(b => bylawRes(b).tot && bylawRes(b).pass).length} پەسەند لە ${R.bylaws.filter(b => bylawRes(b).tot).length}` : '—'}</td></tr></table>
     ${I.chair || I.m1 || I.m2 ? `<h2>لیژنەی باڵای ئامادەکاری کۆنگرە</h2><table><tr><th style="width:35%">پۆست</th><th>ناو</th></tr><tr><td>سەرۆکی لیژنە</td><td>${esc(I.chair)}</td></tr><tr><td>ئەندام</td><td>${esc(I.m1)}</td></tr><tr><td>ئەندام</td><td>${esc(I.m2)}</td></tr></table>` : ''}
     ${I.notes ? `<h2>پوختەی ڕۆژی کۆنگرە</h2><div class="box">${esc(I.notes)}</div>` : ''}`);
@@ -359,14 +366,12 @@ function makeReport() {
     <table>${CH}${candRows(c.rk, c.voters || 1, c.seats)}</table><div class="sub">ڕێژەی هەر کاندیدێک بەپێی ژمارەی دەنگدەرانە. ڕیزە سەوزەکان دەرچووانن.</div>
     ${c.winners.length ? `<h3>ئەندامانی هەڵبژێردراوی ئەنجومەنی سەرکردایەتی</h3><div class="box">${c.winners.map((w, i) => `${i + 1}. ${esc(w.n)}`).join('\n')}</div>` : ''}`);
   // ٧. مەڵبەندەکان
-  const HR = headsRes();
-  if (HR.rows.length) {
-    const srt = HR.rows;
-    h += sec('٧. هەڵبژاردنی بەرپرسی مەڵبەندەکان', `<div class="kp"><div><b>${N(R.heads.seats)}</b><span>ژمارەی کورسی</span></div><div><b>${HR.rows.length}</b><span>ژمارەی کاندید</span></div><div><b>${HR.base}</b><span>دەنگدەر</span></div><div><b>${HR.winners.length}</b><span>هەڵبژێردراو</span></div></div>
-    <table><tr><th class="c" style="width:8mm">ژ</th><th>ناوی کاندید</th><th>مەڵبەند</th><th class="c" style="width:16mm">دەنگ</th><th class="c" style="width:16mm">ڕێژە</th><th></th></tr>
-    ${srt.map((r, i) => { const w = HR.winners.includes(r) && r.v > 0; return `<tr class="${w ? 'win' : ''}"><td class="c">${i + 1}</td><td>${esc(r.n)}</td><td>${esc(r.g)}</td><td class="c">${r.v}</td><td class="c">${pct(r.v, HR.base)}%</td><td style="width:28%">${bar(pct(r.v, HR.base))}</td></tr>`; }).join('')}</table>
-    <div class="sub">ڕێژەی هەر کاندیدێک بەپێی ژمارەی دەنگدەرانە (${HR.base}). ڕیزە سەوزەکان بەرپرسی هەڵبژێردراون.</div>
-    <h3>کۆی ئەنجومەنی سەرکردایەتی (${N(R.council.seats) + N(R.heads.seats)} کورسی)</h3><div class="box">${[...c.winners.map(w => esc(w.n)), ...HR.winners.filter(w => w.v > 0).map(w => `${esc(w.n)} — ${esc(w.g)}`)].map((x, i) => `${i + 1}. ${x}`).join('\n') || '—'}</div>`);
+  const HR = headsRes(), F = finalRes();
+  if (HR.rows.length || F.council.length) {
+    h += sec('٧. بەرپرسی مەڵبەندەکان و ئەنجامی کۆتایی', `${HR.rows.length ? `<h2>لیستی بەرپرسی مەڵبەندەکان</h2><table><tr><th class="c" style="width:8mm">ژ</th><th>ناو</th><th>مەڵبەند</th></tr>
+    ${HR.rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.n)}</td><td>${esc(r.g)}</td></tr>`).join('')}</table>` : ''}
+    <h2>ئەنجامی کۆتایی ئەنجومەنی سەرکردایەتی — 23 کورسی و 2 یەدەگ</h2>${finalTable(F, true)}
+    <div class="sub">کورسی 1–14 بەپێی زۆرترین دەنگ، کورسی 15–23 بەرپرسی مەڵبەندەکان، و دوو کورسی یەدەگ بۆ کاندیدی 15 و 16 بەپێی دەنگ.</div>`);
   }
   // ٨. هەڵسەنگاندن
   const E = R.eval;
