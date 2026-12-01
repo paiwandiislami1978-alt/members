@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ڕاپۆرتی کۆنگرە و دەنگدان</title>
+<meta name="theme-color" content="#0b1118">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1720;--card:#18232f;--ink:#eef3f7;--muted:#9fb0c0;--ok:#22c55e;--acc:#38bdf8;--line:#243444;--bad:#ef4444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Arabic",system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#0b1118;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:21px;flex:1}
+button{font:inherit;font-weight:600;min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:#26394b;color:var(--ink);cursor:pointer}
+button.pri{background:#0f766e;color:#fff}button.y{background:#facc15;color:#111}button.x{background:transparent;color:#f87171;min-height:34px;padding:2px 8px}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.card h2{margin:0 0 4px;font-size:19px}.card .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:3px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border-radius:9px;border:1px solid #2a3a4a;background:#0f1a24;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--muted);font-weight:600;text-align:start;padding:4px}
+td{padding:4px;vertical-align:middle}
+td.num input{width:100px}
+.res{margin-top:10px;padding:10px 12px;background:#0b1118;border-radius:10px;font-size:15px}
+.res b{color:var(--ok)}.warn{color:#fbbf24}
+details.br{background:#0f1a24;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+details.br summary{cursor:pointer;font-weight:600}
+.muted{color:var(--muted)}
+.lock{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20}
+.hide{display:none!important}
+.saved{font-size:13px;color:var(--muted)}
+/* ---------- چاپ ---------- */
+#printArea{display:none}
+.rp{color:#000;font-size:11pt;line-height:1.55;page-break-after:always;break-after:page}
+.rp:last-child{page-break-after:auto;break-after:auto}
+.rp h1{font-size:18pt;margin:0 0 1mm}.rp h2{font-size:13pt;margin:5mm 0 2mm;border-bottom:1.5px solid #0f766e;padding-bottom:1mm;color:#0f766e;break-after:avoid}
+.rp h3{font-size:11.5pt;margin:4mm 0 1.5mm;color:#0f766e;break-after:avoid}
+.rp .sub{color:#444;font-size:10pt}
+.rp .top{border-bottom:3px solid #0f766e;padding-bottom:3mm;margin-bottom:4mm}
+.rp .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3mm 0}
+.rp .kp div{border:1px solid #bbb;border-radius:2mm;padding:2.5mm;text-align:center}
+.rp .kp b{display:block;font-size:18pt;color:#0f766e;line-height:1.2}.rp .kp span{font-size:9pt;color:#333}
+.rp table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:2mm}.rp th,.rp td{border:1px solid #999;padding:1.2mm 2mm;color:#000;text-align:start}
+.rp th{background:#e6f2f1}.rp td.c,.rp th.c{text-align:center}
+.rp tr.win td{background:#dcfce7;font-weight:700}
+.rp .rbg{background:#e5e7eb;border-radius:1mm;width:100%;height:3mm;overflow:hidden}.rp .rbar{height:3mm;background:#0f766e}
+.rp ul.ev{margin:1mm 0;padding-inline-start:6mm}.rp ul.ev li{margin-bottom:1.2mm}
+.rp .box{border:1px solid #bbb;border-radius:2mm;padding:2.5mm 3mm;margin:2mm 0;white-space:pre-wrap}
+.rp .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px double #0f766e;padding:12mm}
+.rp .cover h1{font-size:28pt;color:#0f766e;margin-bottom:4mm}.rp .cover .sub{font-size:13pt;margin:1mm}
+.rp .sig{display:flex;justify-content:space-between;margin-top:16mm;font-size:10pt}.rp .sig div{width:40%;text-align:center;border-top:1px solid #000;padding-top:2mm}
+@media print{
+  @page{size:A4;margin:12mm 11mm}
+  body{background:#fff!important;color:#000!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+}
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <div class="card" style="max-width:420px;width:92%">
+    <h2>🔒 ڕاپۆرتی کۆنگرە و دەنگدان</h2>
+    <input id="pw" type="password" placeholder="وشەی نهێنی">
+    <button id="pwBtn" class="pri" style="margin-top:10px;width:100%">کردنەوە</button>
+    <div id="pwMsg" class="muted" style="margin-top:10px"></div>
+  </div>
+</div>
+<header>
+  <h1>📝 ڕاپۆرتی کۆنگرە و دەنگدان</h1>
+  <span id="saved" class="saved"></span>
+  <button onclick="location.href='admin.html'">🖥️ سەرپەرشتی</button>
+  <button id="exp">💾 پاشەکەوتی فایل</button>
+  <button id="impBtn">📂 هێنانی فایل</button><input id="imp" type="file" accept=".json,application/json" class="hide">
+  <button id="make" class="y">🖨 ڕاپۆرتی تێروتەسەل / PDF</button>
+</header>
+<main id="app"></main>
+<datalist id="mem"></datalist>
+<div id="printArea"></div>
+<script>
+(async () => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const enc = new TextEncoder(), b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decryptRaw(pw, file) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(file.salt), iterations: file.iter || 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(file.iv) }, key, b64d(file.ct));
+  if (file.z) plain = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+let PEOPLE = [], GROUPS = [], CFG = {}, ATT = {};
+async function unlock(pw) {
+  const f = await (await fetch('members.enc?x=' + Date.now(), { cache: 'no-store' })).json();
+  const d = await decryptRaw(pw, f);
+  PEOPLE = d.m.map(([n, gi, sc, dup]) => { const g = d.groups[gi]; return { k: dup ? `${n} — ${g}` : n, g }; });
+  GROUPS = [...new Set(PEOPLE.map(p => p.g))];
+  try { const r = await fetch('config.enc?x=' + Date.now(), { cache: 'no-store' }); if (r.ok) CFG = await decryptRaw(pw, await r.json()); } catch {}
+}
+async function pullAtt() {
+  if (CFG.api) {
+    try { const j = await (await fetch(CFG.api + '?t=' + encodeURIComponent(CFG.token), { cache: 'no-store' })).json(); if (j.rows) { ATT = {}; j.rows.forEach(r => { if (r.n) ATT[r.n] = 1; }); return; } } catch {}
+  }
+  ATT = load('att_v13', {});
+}
+
+// ---------- داتا ----------
+const KEY = 'kongre_report_v1';
+const blank = () => ({
+  info: { name: 'کۆنگرەی سیانزەیەم', date: new Date().toLocaleDateString('en-CA'), place: '', start: '', end: '', presidium: '', notes: '' },
+  agenda: [{ t: '', title: 'دەستپێک و خوێندنەوەی ئایەتێک لە قورئانی پیرۆز', who: '', note: '' }],
+  bylaws: [{ title: 'پەیڕەوی ناوخۆ', method: 'ئاشکرا', yes: '', no: '', abs: '' }],
+  leader: { method: 'نهێنی', voters: '', invalid: '', blank: '', cands: [{ n: '', v: '' }] },
+  council: { seats: '', voters: '', invalid: '', cands: [{ n: '', v: '' }] },
+  branches: {},
+  eval: { strong: '', weak: '', recs: '' }
+});
+let R = Object.assign(blank(), load(KEY, {}));
+const N = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+let tSave = 0;
+function persist() { save(KEY, R); clearTimeout(tSave); $('saved').textContent = '✓ پاشەکەوت کرا ' + new Date().toTimeString().slice(0, 5); }
+const getP = (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o);
+function setP(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+
+// ---------- پیشاندان ----------
+const inp = (p, ph = '', type = 'text') => `<input data-p="${p}" type="${type}" value="${esc(getP(R, p))}" placeholder="${esc(ph)}"${type === 'number' ? ' min="0" inputmode="numeric"' : ''}${/\.n$/.test(p) ? ' list="mem"' : ''}>`;
+const area = (p, ph = '') => `<textarea data-p="${p}" placeholder="${esc(ph)}">${esc(getP(R, p))}</textarea>`;
+const sel = (p, opts) => `<select data-p="${p}">${opts.map(o => `<option${getP(R, p) === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+const groupOf = n => (PEOPLE.find(p => p.k === n) || {}).g || '';
+const presentN = () => Object.keys(ATT).filter(k => PEOPLE.some(p => p.k === k)).length;
+const presentIn = g => PEOPLE.filter(p => p.g === g && ATT[p.k]).length;
+function candTable(path) {
+  const list = getP(R, path);
+  return `<table><tr><th>ناوی کاندید</th><th>ژمارەی دەنگ</th><th></th></tr>${list.map((c, i) => `<tr><td>${inp(`${path}.${i}.n`, 'ناو بنووسە یان هەڵبژێرە')}</td><td class="num">${inp(`${path}.${i}.v`, '0', 'number')}</td><td><button class="x" data-del="${path}.${i}">✕</button></td></tr>`).join('')}</table>
+  <button data-add="${path}" data-tpl="cand">➕ کاندیدی نوێ</button>`;
+}
+function rank(cands) { return cands.filter(c => (c.n || '').trim()).map(c => ({ n: c.n.trim(), v: N(c.v) })).sort((a, b) => b.v - a.v); }
+function leaderRes() {
+  const L = R.leader, voters = N(L.voters), valid = Math.max(0, voters - N(L.invalid) - N(L.blank)), rk = rank(L.cands), sum = rk.reduce((a, c) => a + c.v, 0);
+  return { voters, valid, rk, sum, win: rk[0], second: rk[1] };
+}
+function councilRes() {
+  const C = R.council, seats = N(C.seats), rk = rank(C.cands);
+  return { seats, voters: N(C.voters), invalid: N(C.invalid), rk, winners: seats ? rk.slice(0, seats) : [] };
+}
+function bylawRes(b) { const y = N(b.yes), n = N(b.no), a = N(b.abs), tot = y + n + a; return { y, n, a, tot, pass: y > n, py: pct(y, tot) }; }
+function liveRes() {
+  const pr = presentN();
+  // ڕابەر
+  const l = leaderRes();
+  let h = `<b>ئامادەبووان:</b> ${pr} لە ${PEOPLE.length}`;
+  $('rLeader') && ($('rLeader').innerHTML = l.voters ? `بەشداری لە دەنگدان: <b>${l.voters}</b> لە ${pr} ئامادەبوو (${pct(l.voters, pr)}%) — دەنگی دروست: <b>${l.valid}</b>` +
+    (l.win ? `<br>🏆 بەرەوپێش: <b>${esc(l.win.n)}</b> بە ${l.win.v} دەنگ (${pct(l.win.v, l.valid)}%)` : '') +
+    (l.sum > l.valid && l.valid ? `<br><span class="warn">⚠ کۆی دەنگی کاندیدەکان (${l.sum}) لە دەنگی دروست زیاترە، دووبارە بپشکنە.</span>` : '') +
+    (l.voters > pr && pr ? `<br><span class="warn">⚠ ژمارەی دەنگدەران لە ئامادەبووان زیاترە.</span>` : '') : 'ژمارەی دەنگدەران بنووسە بۆ ئەوەی ئەنجام دەربکەوێت.');
+  const c = councilRes();
+  $('rCouncil') && ($('rCouncil').innerHTML = c.voters ? `بەشداری: <b>${c.voters}</b> لە ${pr} (${pct(c.voters, pr)}%)` + (c.winners.length ? `<br>🏆 دەرچووان (${c.winners.length} کورسی): ${c.winners.map(w => `<b>${esc(w.n)}</b> (${w.v})`).join('، ')}` : '') +
+    (c.seats && c.rk.length > c.seats && c.rk[c.seats - 1].v === c.rk[c.seats].v ? `<br><span class="warn">⚠ یەکسانی دەنگ لە دوایین کورسیدا هەیە (${c.rk[c.seats - 1].v} دەنگ).</span>` : '') : 'ژمارەی کورسی و دەنگدەران بنووسە.');
+  document.querySelectorAll('[data-rbr]').forEach(el => {
+    const g = el.dataset.rbr, B = R.branches[g]; if (!B) return; const rk = rank(B.cands), pg = presentIn(g), v = N(B.voters);
+    el.innerHTML = `ئامادەبووی ئەم مەڵبەندە: ${pg}` + (v ? ` — بەشداری: <b>${v}</b> (${pct(v, pg)}%)` : '') + (rk[0] ? `<br>🏆 <b>${esc(rk[0].n)}</b> بە ${rk[0].v} دەنگ` + (rk[1] && rk[1].v === rk[0].v ? ' <span class="warn">⚠ یەکسانی</span>' : '') : '');
+  });
+  document.querySelectorAll('[data-rby]').forEach(el => { const b = R.bylaws[+el.dataset.rby]; if (!b) return; const r = bylawRes(b); el.innerHTML = r.tot ? (r.pass ? `<b>✓ پەسەند کرا</b> ${r.py}%` : `<span class="warn">✕ پەسەند نەکرا</span> ${r.py}%`) : ''; });
+}
+function render() {
+  const pr = presentN();
+  const br = Object.keys(R.branches);
+  $('app').innerHTML = `
+  <div class="card"><h2>١. زانیاری گشتی</h2><p class="hint">ئامادەبووان لە لیستی هاوبەشەوە دێت: <b>${pr}</b> لە ${PEOPLE.length} ئەندام (${pct(pr, PEOPLE.length)}%) <button id="refAtt" style="min-height:30px;padding:0 10px;font-size:13px">🔄 نوێکردنەوە</button></p>
+    <div class="grid"><div><label>ناوی کۆنگرە</label>${inp('info.name')}</div><div><label>بەروار</label>${inp('info.date', '', 'date')}</div><div><label>شوێن / هۆڵ</label>${inp('info.place', 'ناوی هۆڵ و شار')}</div>
+    <div><label>کاتی دەستپێک</label>${inp('info.start', '', 'time')}</div><div><label>کاتی کۆتایی</label>${inp('info.end', '', 'time')}</div></div>
+    <div style="margin-top:10px"><label>دەستەی سەرۆکایەتی کۆنگرە</label>${area('info.presidium', 'سەرۆک، جێگر، نووسەر…')}</div>
+    <div style="margin-top:10px"><label>پوختەیەک لەسەر ڕۆژی کۆنگرە</label>${area('info.notes', 'کەشوهەوای کۆنگرە، ڕووداوە گرنگەکان، میوانان…')}</div></div>
+
+  <div class="card"><h2>٢. بەرنامە و کارەکانی ڕۆژی کۆنگرە</h2><p class="hint">هەر بڕگەیەکی بەرنامەکە لە هێڵێکدا.</p>
+    <table><tr><th style="width:110px">کات</th><th>بابەت</th><th>پێشکەشکار / بەرپرس</th><th>تێبینی</th><th></th></tr>
+    ${R.agenda.map((a, i) => `<tr><td>${inp(`agenda.${i}.t`, '', 'time')}</td><td>${inp(`agenda.${i}.title`, 'بابەت')}</td><td>${inp(`agenda.${i}.who`)}</td><td>${inp(`agenda.${i}.note`)}</td><td><button class="x" data-del="agenda.${i}">✕</button></td></tr>`).join('')}</table>
+    <button data-add="agenda" data-tpl="agenda">➕ بڕگەی نوێ</button></div>
+
+  <div class="card"><h2>٣. دەنگدان لەسەر پەیڕەو و بڕیارەکان</h2><p class="hint">بۆ هەر بابەتێک: ژمارەی بەڵێ، نەخێر و بێلایەن.</p>
+    <table><tr><th>بابەت</th><th style="width:110px">شێواز</th><th>بەڵێ</th><th>نەخێر</th><th>بێلایەن</th><th>ئەنجام</th><th></th></tr>
+    ${R.bylaws.map((b, i) => `<tr><td>${inp(`bylaws.${i}.title`)}</td><td>${sel(`bylaws.${i}.method`, ['ئاشکرا', 'نهێنی'])}</td><td class="num">${inp(`bylaws.${i}.yes`, '0', 'number')}</td><td class="num">${inp(`bylaws.${i}.no`, '0', 'number')}</td><td class="num">${inp(`bylaws.${i}.abs`, '0', 'number')}</td><td data-rby="${i}" style="font-size:14px"></td><td><button class="x" data-del="bylaws.${i}">✕</button></td></tr>`).join('')}</table>
+    <button data-add="bylaws" data-tpl="bylaw">➕ بابەتی نوێ</button></div>
+
+  <div class="card"><h2>٤. دەنگدان بۆ پۆستی ڕابەری گشتی</h2>
+    <div class="grid"><div><label>شێوازی دەنگدان</label>${sel('leader.method', ['نهێنی', 'ئاشکرا'])}</div><div><label>ژمارەی دەنگدەران</label>${inp('leader.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('leader.invalid', '0', 'number')}</div><div><label>دەنگی سپی</label>${inp('leader.blank', '0', 'number')}</div></div>
+    <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان</h3>${candTable('leader.cands')}<div id="rLeader" class="res"></div></div>
+
+  <div class="card"><h2>٥. دەنگدان بۆ ئەندامانی ئەنجومەنی سەرکردایەتی</h2>
+    <div class="grid"><div><label>ژمارەی کورسییەکان</label>${inp('council.seats', '0', 'number')}</div><div><label>ژمارەی دەنگدەران</label>${inp('council.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('council.invalid', '0', 'number')}</div></div>
+    <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان</h3>${candTable('council.cands')}<div id="rCouncil" class="res"></div></div>
+
+  <div class="card"><h2>٦. دەنگدان بۆ بەرپرسی مەڵبەندەکان</h2><p class="hint">بۆ هەر مەڵبەندێک کاندیدان و دەنگەکان جیا بنووسە.</p>
+    ${br.map(g => `<details class="br" open><summary>${esc(g)} <button class="x" data-delbr="${esc(g)}" style="float:left">✕ لابردن</button></summary>
+      <div class="grid" style="margin:8px 0"><div><label>ژمارەی دەنگدەران</label>${inp(`branches.${g}.voters`, '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp(`branches.${g}.invalid`, '0', 'number')}</div></div>
+      ${candTable(`branches.${g}.cands`)}<div class="res" data-rbr="${esc(g)}"></div></details>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:8px"><select id="newBr">${GROUPS.filter(g => !R.branches[g]).map(g => `<option>${esc(g)}</option>`).join('')}</select><button id="addBr">➕ زیادکردنی مەڵبەند</button><button id="addAllBr">➕ هەموو مەڵبەندەکان</button></div></div>
+
+  <div class="card"><h2>٧. هەڵسەنگاندن و پێشنیار</h2><p class="hint">ڕاپۆرتەکە خۆی هەڵسەنگاندنێکی ژمارەیی دەنووسێت؛ ئێرە بۆ بۆچوونی لیژنەیە.</p>
+    <label>خاڵە بەهێزەکان</label>${area('eval.strong')}<label style="margin-top:8px">خاڵە لاوازەکان و کێشەکان</label>${area('eval.weak')}<label style="margin-top:8px">پێشنیار بۆ داهاتوو</label>${area('eval.recs')}</div>`;
+  liveRes();
+}
+const TPL = { cand: () => ({ n: '', v: '' }), agenda: () => ({ t: '', title: '', who: '', note: '' }), bylaw: () => ({ title: '', method: 'ئاشکرا', yes: '', no: '', abs: '' }) };
+function resolve(p) { const m = /^branches\.(.+?)\.(voters|invalid|cands)(?:\.(\d+)\.(n|v))?$/.exec(p); if (!m) return null; return m; }
+function setVal(p, v) {
+  const m = resolve(p);
+  if (m) { const B = R.branches[m[1]]; if (m[3] != null) B.cands[+m[3]][m[4]] = v; else B[m[2]] = v; }
+  else setP(R, p, v);
+}
+function getList(p) { const m = /^branches\.(.+)\.cands$/.exec(p); return m ? R.branches[m[1]].cands : getP(R, p); }
+$('app').addEventListener('input', e => { const p = e.target.dataset.p; if (!p) return; setVal(p, e.target.value); persist(); liveRes(); });
+$('app').addEventListener('change', e => { const p = e.target.dataset.p; if (!p) return; setVal(p, e.target.value); persist(); liveRes(); });
+$('app').addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'refAtt') { pullAtt().then(render); return; }
+  if (t.dataset.add) { getList(t.dataset.add).push(TPL[t.dataset.tpl]()); persist(); render(); return; }
+  if (t.dataset.del) { const p = t.dataset.del, i = +p.split('.').pop(), lp = p.slice(0, p.lastIndexOf('.')); getList(lp).splice(i, 1); persist(); render(); return; }
+  if (t.dataset.delbr) { e.preventDefault(); if (confirm('ئەم مەڵبەندە لە بەشی دەنگدان لاببرێت؟')) { delete R.branches[t.dataset.delbr]; persist(); render(); } return; }
+  if (t.id === 'addBr') { const g = $('newBr').value; if (g) { R.branches[g] = { voters: '', invalid: '', cands: [TPL.cand()] }; persist(); render(); } return; }
+  if (t.id === 'addAllBr') { GROUPS.filter(g => /^مەڵبەندی/.test(g)).forEach(g => { if (!R.branches[g]) R.branches[g] = { voters: '', invalid: '', cands: [TPL.cand()] }; }); persist(); render(); return; }
+});
+
+// ---------- پاشەکەوت و هێنان ----------
+$('exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' })); a.download = `raport-kongre-${R.info.date || 'x'}.json`; document.body.appendChild(a); a.click(); };
+$('impBtn').onclick = () => $('imp').click();
+$('imp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.info) throw 0; if (!confirm('داتای ئێستا بە داتای ئەم فایلە دەگۆڕدرێت. بەردەوام بیت؟')) return; R = Object.assign(blank(), d); persist(); render(); } catch { alert('❌ ئەمە فایلی ڕاپۆرت نییە'); } };
+
+// ---------- هەڵسەنگاندنی خۆکار ----------
+function evaluate() {
+  const out = [], total = PEOPLE.length, pr = presentN(), ap = pct(pr, total);
+  out.push(`ڕێژەی ئامادەبوونی ئەندامان ${ap}% بوو (${pr} لە ${total})، کە ${ap >= 90 ? 'ڕێژەیەکی زۆر بەرزە و نیشانەی پابەندبوونێکی بەهێزی ئەندامانە' : ap >= 75 ? 'ڕێژەیەکی باشە' : ap >= 60 ? 'ڕێژەیەکی مامناوەندە و پێویستی بە بەدواداچوون هەیە' : 'ڕێژەیەکی کەمە و پێویستە هۆکارەکانی نەهاتن بپشکنرێن'}.`);
+  const gs = GROUPS.map(g => ({ g, all: PEOPLE.filter(p => p.g === g).length, inn: presentIn(g) })).map(x => ({ ...x, p: pct(x.inn, x.all) })).sort((a, b) => b.p - a.p);
+  const full = gs.filter(x => x.p === 100);
+  if (full.length) out.push(`${full.length} مەڵبەند/ئۆرگان بە تەواوی ئامادە بوون: ${full.map(x => x.g).join('، ')}.`);
+  const low = gs.filter(x => x.p < 70);
+  if (low.length) out.push(`کەمترین ڕێژەی ئامادەبوون لەم مەڵبەند/ئۆرگانانە بوو: ${low.map(x => `${x.g} (${x.p}%)`).join('، ')}.`);
+  const ok = R.bylaws.filter(b => bylawRes(b).tot), pass = ok.filter(b => bylawRes(b).pass);
+  if (ok.length) out.push(`لە ${ok.length} بابەتی خراوەتە دەنگدانەوە، ${pass.length} بابەت پەسەند کرا${ok.length - pass.length ? ` و ${ok.length - pass.length} بابەت پەسەند نەکرا` : ''}.`);
+  const l = leaderRes();
+  if (l.voters && l.win) {
+    const lp = pct(l.voters, pr), wp = pct(l.win.v, l.valid);
+    out.push(`لە دەنگدانی ڕابەری گشتیدا (بە شێوەی ${R.leader.method}) ${lp}%ی ئامادەبووان بەشدارییان کرد، و ${l.win.n} بە ${l.win.v} دەنگ (${wp}%ی دەنگە دروستەکان) ${wp > 50 ? 'زۆرینەی ڕەهای بەدەستهێنا' : 'زۆرترین دەنگی بەدەستهێنا بەڵام زۆرینەی ڕەها نەبوو'}.`);
+    if (l.second) { const gap = pct(l.win.v - l.second.v, l.valid); out.push(gap < 5 ? `کێبڕکێکە زۆر توند بوو؛ جیاوازی نێوان یەکەم و دووەم تەنها ${gap}% بوو.` : gap > 30 ? `بردنەوەکە یەکلاکەرەوە بوو؛ جیاوازی نێوان یەکەم و دووەم ${gap}% بوو.` : `جیاوازی نێوان یەکەم و دووەم ${gap}% بوو.`); }
+    const inv = pct(N(R.leader.invalid) + N(R.leader.blank), l.voters);
+    if (inv > 5) out.push(`ڕێژەی دەنگی پووچەڵ و سپی ${inv}% بوو، کە ڕێژەیەکی بەرزە و پێویستە ڕێنمایی دەنگدان ڕوونتر بکرێتەوە.`);
+  }
+  const c = councilRes();
+  if (c.voters && c.winners.length) {
+    out.push(`لە دەنگدانی ئەنجومەنی سەرکردایەتیدا ${pct(c.voters, pr)}%ی ئامادەبووان بەشدارییان کرد، و ${c.rk.length} کاندید بۆ ${c.seats} کورسی کێبڕکێیان کرد (${c.seats ? Math.round(c.rk.length / c.seats * 10) / 10 : 0} کاندید بۆ هەر کورسییەک).`);
+    if (c.rk.length > c.seats && c.rk[c.seats - 1].v === c.rk[c.seats].v) out.push(`لە دوایین کورسیدا یەکسانی دەنگ هەبوو (${c.rk[c.seats - 1].v} دەنگ) و پێویستی بە یەکلاکردنەوە هەیە.`);
+  }
+  const bs = Object.entries(R.branches).map(([g, B]) => ({ g, v: N(B.voters), pg: presentIn(g), rk: rank(B.cands) })).filter(x => x.v && x.rk.length);
+  if (bs.length) {
+    const avg = Math.round(bs.reduce((a, x) => a + pct(x.v, x.pg), 0) / bs.length * 10) / 10;
+    out.push(`دەنگدان بۆ بەرپرسی ${bs.length} مەڵبەند ئەنجامدرا و تێکڕای بەشداری ${avg}% بوو.`);
+    const single = bs.filter(x => x.rk.length === 1); if (single.length) out.push(`لە ${single.length} مەڵبەنددا تەنها یەک کاندید هەبوو: ${single.map(x => x.g).join('، ')}.`);
+    const tie = bs.filter(x => x.rk[1] && x.rk[1].v === x.rk[0].v); if (tie.length) out.push(`لەم مەڵبەندانەدا یەکسانی دەنگ هەبوو: ${tie.map(x => x.g).join('، ')}.`);
+  }
+  return out;
+}
+
+// ---------- ڕاپۆرتی چاپ ----------
+const bar = p => `<div class="rbg"><div class="rbar" style="width:${Math.min(100, p)}%"></div></div>`;
+function candRows(rk, base, winN) { return rk.map((c, i) => `<tr class="${i < winN ? 'win' : ''}"><td class="c">${i + 1}</td><td>${esc(c.n)}</td><td>${esc(groupOf(c.n))}</td><td class="c">${c.v}</td><td class="c">${pct(c.v, base)}%</td><td style="width:30%">${bar(pct(c.v, base))}</td></tr>`).join(''); }
+const CH = '<tr><th class="c" style="width:8mm">ژ</th><th>ناوی کاندید</th><th>مەڵبەند / ئۆرگان</th><th class="c" style="width:16mm">دەنگ</th><th class="c" style="width:16mm">ڕێژە</th><th></th></tr>';
+function makeReport() {
+  const I = R.info, total = PEOPLE.length, pr = presentN(), now = new Date();
+  const head = t => `<div class="top"><h1>${t}</h1><div class="sub">${esc(I.name)} — ${esc(I.date)}${I.place ? ' — ' + esc(I.place) : ''}</div></div>`;
+  const sec = (t, body) => `<section class="rp">${head(t)}${body}</section>`;
+  let h = `<section class="rp"><div class="cover"><div style="font-size:40pt">📋</div><h1>ڕاپۆرتی تێروتەسەلی ${esc(I.name)}</h1>
+    <div class="sub">بەروار: ${esc(I.date)}</div>${I.place ? `<div class="sub">شوێن: ${esc(I.place)}</div>` : ''}${I.start ? `<div class="sub">کات: ${esc(I.start)}${I.end ? ' — ' + esc(I.end) : ''}</div>` : ''}
+    <div class="sub" style="margin-top:12mm;font-size:10pt;color:#555">ئامادەکراوە لە ${now.toLocaleDateString('en-GB')} ${now.toTimeString().slice(0, 5)}</div></div></section>`;
+  // ١. پوختە
+  const l = leaderRes(), c = councilRes();
+  h += sec('١. پوختەی کۆنگرە', `<div class="kp"><div><b>${total}</b><span>کۆی ئەندامان</span></div><div><b>${pr}</b><span>ئامادەبوو</span></div><div><b>${pct(pr, total)}%</b><span>ڕێژەی ئامادەبوون</span></div><div><b>${l.voters ? pct(l.voters, pr) + '%' : '—'}</b><span>بەشداری لە دەنگدانی ڕابەر</span></div></div>
+    <table><tr><th>بڕگە</th><th>ئەنجام</th></tr>
+    <tr><td>ڕابەری گشتی</td><td>${l.win ? `<b>${esc(l.win.n)}</b> — ${l.win.v} دەنگ (${pct(l.win.v, l.valid)}%)` : '—'}</td></tr>
+    <tr><td>ئەنجومەنی سەرکردایەتی</td><td>${c.winners.length ? `${c.winners.length} ئەندام هەڵبژێردران` : '—'}</td></tr>
+    <tr><td>بەرپرسی مەڵبەندەکان</td><td>${Object.keys(R.branches).length ? `${Object.values(R.branches).filter(B => rank(B.cands).length).length} مەڵبەند` : '—'}</td></tr>
+    <tr><td>بابەتەکانی پەیڕەو و بڕیار</td><td>${R.bylaws.filter(b => bylawRes(b).tot).length ? `${R.bylaws.filter(b => bylawRes(b).tot && bylawRes(b).pass).length} پەسەند لە ${R.bylaws.filter(b => bylawRes(b).tot).length}` : '—'}</td></tr></table>
+    ${I.presidium ? `<h2>دەستەی سەرۆکایەتی کۆنگرە</h2><div class="box">${esc(I.presidium)}</div>` : ''}
+    ${I.notes ? `<h2>پوختەی ڕۆژی کۆنگرە</h2><div class="box">${esc(I.notes)}</div>` : ''}`);
+  // ٢. ئامادەبوون
+  const gs = GROUPS.map(g => ({ g, all: PEOPLE.filter(p => p.g === g).length, inn: presentIn(g) })).sort((a, b) => pct(b.inn, b.all) - pct(a.inn, a.all));
+  h += sec('٢. ئامادەبوونی ئەندامان', `<table><tr><th class="c">ژ</th><th>مەڵبەند / ئۆرگان</th><th class="c">کۆ</th><th class="c">ئامادە</th><th class="c">نەهاتوو</th><th class="c">ڕێژە</th><th style="width:28%"></th></tr>
+    ${gs.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${esc(x.g)}</td><td class="c">${x.all}</td><td class="c">${x.inn}</td><td class="c">${x.all - x.inn}</td><td class="c">${pct(x.inn, x.all)}%</td><td>${bar(pct(x.inn, x.all))}</td></tr>`).join('')}
+    <tr style="font-weight:700"><td></td><td>کۆی گشتی</td><td class="c">${total}</td><td class="c">${pr}</td><td class="c">${total - pr}</td><td class="c">${pct(pr, total)}%</td><td></td></tr></table>`);
+  // ٣. بەرنامە
+  const ag = R.agenda.filter(a => (a.title || '').trim());
+  if (ag.length) h += sec('٣. بەرنامە و کارەکانی ڕۆژی کۆنگرە', `<table><tr><th class="c" style="width:8mm">ژ</th><th class="c" style="width:16mm">کات</th><th>بابەت</th><th>پێشکەشکار / بەرپرس</th><th>تێبینی</th></tr>
+    ${ag.map((a, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(a.t)}</td><td>${esc(a.title)}</td><td>${esc(a.who)}</td><td>${esc(a.note)}</td></tr>`).join('')}</table>`);
+  // ٤. پەیڕەو
+  const bl = R.bylaws.filter(b => (b.title || '').trim());
+  if (bl.length) h += sec('٤. دەنگدان لەسەر پەیڕەو و بڕیارەکان', `<table><tr><th class="c">ژ</th><th>بابەت</th><th class="c">شێواز</th><th class="c">بەڵێ</th><th class="c">نەخێر</th><th class="c">بێلایەن</th><th class="c">کۆ</th><th class="c">ڕێژەی بەڵێ</th><th class="c">ئەنجام</th></tr>
+    ${bl.map((b, i) => { const r = bylawRes(b); return `<tr><td class="c">${i + 1}</td><td>${esc(b.title)}</td><td class="c">${esc(b.method)}</td><td class="c">${r.y}</td><td class="c">${r.n}</td><td class="c">${r.a}</td><td class="c">${r.tot}</td><td class="c">${r.py}%</td><td class="c"><b>${r.tot ? (r.pass ? '✓ پەسەند' : '✕ ڕەتکرایەوە') : '—'}</b></td></tr>`; }).join('')}
+    </table><div class="sub">ڕێژەی بەشداری لە دەنگدان بەپێی ژمارەی ئامادەبووان (${pr}): ${bl.map(b => `${esc(b.title)}: ${pct(bylawRes(b).tot, pr)}%`).join(' — ')}</div>`);
+  // ٥. ڕابەر
+  if (l.rk.length) h += sec('٥. هەڵبژاردنی ڕابەری گشتی', `<div class="kp"><div><b>${esc(R.leader.method)}</b><span>شێوازی دەنگدان</span></div><div><b>${l.voters}</b><span>دەنگدەر (${pct(l.voters, pr)}%ی ئامادەبووان)</span></div><div><b>${l.valid}</b><span>دەنگی دروست</span></div><div><b>${N(R.leader.invalid) + N(R.leader.blank)}</b><span>پووچەڵ + سپی</span></div></div>
+    <table>${CH}${candRows(l.rk, l.valid, 1)}</table>
+    <div class="box">🏆 <b>${esc(l.win.n)}</b> بە ${l.win.v} دەنگ (${pct(l.win.v, l.valid)}%ی دەنگە دروستەکان) وەک ڕابەری گشتی هەڵبژێردرا${l.second ? `؛ جیاوازی لەگەڵ کاندیدی دووەم ${l.win.v - l.second.v} دەنگ بوو` : ''}.</div>`);
+  // ٦. ئەنجومەن
+  if (c.rk.length) h += sec('٦. هەڵبژاردنی ئەنجومەنی سەرکردایەتی', `<div class="kp"><div><b>${c.seats || '—'}</b><span>ژمارەی کورسی</span></div><div><b>${c.rk.length}</b><span>ژمارەی کاندید</span></div><div><b>${c.voters}</b><span>دەنگدەر (${pct(c.voters, pr)}%)</span></div><div><b>${c.invalid}</b><span>دەنگی پووچەڵ</span></div></div>
+    <table>${CH}${candRows(c.rk, c.voters || 1, c.seats)}</table><div class="sub">ڕێژەی هەر کاندیدێک بەپێی ژمارەی دەنگدەرانە. ڕیزە سەوزەکان دەرچووانن.</div>
+    ${c.winners.length ? `<h3>ئەندامانی هەڵبژێردراوی ئەنجومەنی سەرکردایەتی</h3><div class="box">${c.winners.map((w, i) => `${i + 1}. ${esc(w.n)}`).join('\n')}</div>` : ''}`);
+  // ٧. مەڵبەندەکان
+  const BR = Object.entries(R.branches).filter(([, B]) => rank(B.cands).length);
+  if (BR.length) {
+    let b = `<table><tr><th class="c">ژ</th><th>مەڵبەند</th><th class="c">ئامادەبوو</th><th class="c">دەنگدەر</th><th class="c">بەشداری</th><th>بەرپرسی هەڵبژێردراو</th><th class="c">دەنگ</th></tr>
+      ${BR.map(([g, B], i) => { const rk = rank(B.cands), pg = presentIn(g), v = N(B.voters); return `<tr><td class="c">${i + 1}</td><td>${esc(g)}</td><td class="c">${pg}</td><td class="c">${v || '—'}</td><td class="c">${v ? pct(v, pg) + '%' : '—'}</td><td><b>${esc(rk[0].n)}</b></td><td class="c">${rk[0].v}</td></tr>`; }).join('')}</table>`;
+    BR.forEach(([g, B]) => { const rk = rank(B.cands), v = N(B.voters), valid = Math.max(0, v - N(B.invalid)) || rk.reduce((a, x) => a + x.v, 0); b += `<h3>${esc(g)}</h3><table>${CH}${candRows(rk, valid, 1)}</table>`; });
+    h += sec('٧. هەڵبژاردنی بەرپرسی مەڵبەندەکان', b);
+  }
+  // ٨. هەڵسەنگاندن
+  const E = R.eval;
+  h += sec('٨. هەڵسەنگاندنی گشتی', `<h2>هەڵسەنگاندنی ژمارەیی</h2><ul class="ev">${evaluate().map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${E.strong ? `<h2>خاڵە بەهێزەکان</h2><div class="box">${esc(E.strong)}</div>` : ''}${E.weak ? `<h2>خاڵە لاوازەکان و کێشەکان</h2><div class="box">${esc(E.weak)}</div>` : ''}${E.recs ? `<h2>پێشنیار بۆ داهاتوو</h2><div class="box">${esc(E.recs)}</div>` : ''}
+    <div class="sig"><div>لیژنەی ئامادەکاری کۆنگرە</div><div>دەستەی سەرۆکایەتی کۆنگرە</div></div>`);
+  $('printArea').innerHTML = h;
+  setTimeout(() => window.print(), 500);
+}
+$('make').onclick = makeReport;
+
+// ---------- دەستپێک ----------
+async function start(pw) {
+  await unlock(pw); save('pw_v13', pw); await pullAtt();
+  $('mem').innerHTML = PEOPLE.map(p => `<option value="${esc(p.k)}">`).join('');
+  $('lock').classList.add('hide'); render();
+}
+$('pwBtn').onclick = async () => { $('pwMsg').textContent = 'دەکرێتەوە…'; try { await start($('pw').value.trim()); } catch { $('pwMsg').textContent = '❌ وشەی نهێنی هەڵەیە'; } };
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('pwBtn').click(); };
+const sv = load('pw_v13', null); if (sv) { try { await start(sv); } catch {} }
+})();
+</script>
+</body>
+</html>
