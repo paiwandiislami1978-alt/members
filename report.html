@@ -13,6 +13,11 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Arabic",system-ui,sans-serif}
 header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#0b1118;position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:21px;flex:1}
+.brand{display:flex;align-items:center;gap:12px;padding:14px 18px 0;background:#0b1118}
+.brand img{width:48px;height:48px;border-radius:50%;flex:none}
+.brand .bt b{display:block;font-size:15px;color:var(--ink)}
+.brand .bt span{display:block;font-size:12px;color:var(--muted)}
+.brand .bt .cg{color:#2dd4bf;font-weight:700;margin-top:2px}
 button{font:inherit;font-weight:600;min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:#26394b;color:var(--ink);cursor:pointer}
 button.pri{background:#0f766e;color:#fff}button.y{background:#facc15;color:#111}button.x{background:transparent;color:#f87171;min-height:34px;padding:2px 8px}
 main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px}
@@ -71,6 +76,11 @@ td.phc{width:80px;padding:4px}td.phc img{width:72px;height:72px;border-radius:12
 .rp .box{border:1px solid #bbb;border-radius:2mm;padding:2.5mm 3mm;margin:2mm 0;white-space:pre-wrap}
 .rp .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px double #0f766e;padding:12mm}
 .rp .cover h1{font-size:28pt;color:#0f766e;margin-bottom:4mm}.rp .cover .sub{font-size:13pt;margin:1mm}
+.rp .brand{display:flex;flex-direction:column;align-items:center;margin-bottom:8mm}
+.rp .brand img{width:30mm;height:30mm;border-radius:50%;margin-bottom:3mm}
+.rp .brand b{display:block;font-size:14pt;color:#0f766e}
+.rp .brand span{display:block;font-size:11pt;color:#333;margin-top:1mm}
+.rp .brand .cg{font-size:13pt;font-weight:700;color:#0f766e;margin-top:2mm}
 .rp .sig{display:flex;justify-content:space-between;gap:8mm;margin-top:18mm;font-size:10pt}.rp .sig div{flex:1;text-align:center;border-top:1px solid #000;padding-top:2mm}
 @media print{
   @page{size:A4;margin:12mm 11mm}
@@ -89,6 +99,7 @@ td.phc{width:80px;padding:4px}td.phc img{width:72px;height:72px;border-radius:12
     <div id="pwMsg" class="muted" style="margin-top:10px"></div>
   </div>
 </div>
+<div class="brand"><img src="logo.png" alt="لۆگۆ"><div class="bt"><b>بزووتنەوەی پەیوەندی ئیسلامی کوردستان</b><span>حركة الرابطة الاسلامية الكوردستانية</span><span class="cg">کۆنگرەی سیانزەیەم</span></div></div>
 <header>
   <h1>📝 ڕاپۆرتی کۆنگرە و دەنگدان</h1>
   <span id="saved" class="saved"></span>
@@ -391,7 +402,7 @@ function makeReport() {
   const I = R.info, total = PEOPLE.length, pr = presentN(), now = new Date();
   const head = t => `<div class="top"><h1>${t}</h1><div class="sub">${esc(I.name)} — ${esc(I.date)}${I.place ? ' — ' + esc(I.place) : ''}</div></div>`;
   const sec = (t, body) => `<section class="rp">${head(t)}${body}</section>`;
-  let h = `<section class="rp"><div class="cover"><div style="font-size:40pt">📋</div><h1>ڕاپۆرتی تێروتەسەلی ${esc(I.name)}</h1>
+  let h = `<section class="rp"><div class="cover"><div class="brand"><img src="logo.png" alt="لۆگۆ"><b>بزووتنەوەی پەیوەندی ئیسلامی کوردستان</b><span>حركة الرابطة الاسلامية الكوردستانية</span><span class="cg">کۆنگرەی سیانزەیەم</span></div><div style="font-size:40pt">📋</div><h1>ڕاپۆرتی تێروتەسەلی ${esc(I.name)}</h1>
     <div class="sub">بەروار: ${esc(I.date)}</div>${I.place ? `<div class="sub">شوێن: ${esc(I.place)}</div>` : ''}${I.start ? `<div class="sub">کات: ${esc(I.start)}${I.end ? ' — ' + esc(I.end) : ''}</div>` : ''}
     <div class="sub" style="margin-top:12mm;font-size:10pt;color:#555">ئامادەکراوە لە ${now.toLocaleDateString('en-GB')} ${now.toTimeString().slice(0, 5)}</div></div></section>`;
   // ١. پوختە
