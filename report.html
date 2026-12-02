@@ -158,7 +158,7 @@ const getP = (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o);
 function setP(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
 
 // ---------- پیشاندان ----------
-const inp = (p, ph = '', type = 'text') => `<input data-p="${p}" type="${type}" value="${esc(getP(R, p))}" placeholder="${esc(ph)}"${type === 'number' ? ' min="0" inputmode="numeric"' : ''}${/\.n$/.test(p) ? ' list="mem"' : /\.g$/.test(p) ? ' list="grp"' : ''}>`;
+const inp = (p, ph = '', type = 'text', list = null) => `<input data-p="${p}" type="${type}" value="${esc(getP(R, p))}" placeholder="${esc(ph)}"${type === 'number' ? ' min="0" inputmode="numeric"' : ''}${list ? ` list="${list}"` : /\.n$/.test(p) ? ' list="mem"' : /\.g$/.test(p) ? ' list="grp"' : ''}>`;
 const area = (p, ph = '') => `<textarea data-p="${p}" placeholder="${esc(ph)}">${esc(getP(R, p))}</textarea>`;
 const sel = (p, opts) => `<select data-p="${p}">${opts.map(o => `<option${getP(R, p) === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
 const groupOf = n => (PEOPLE.find(p => p.k === n) || {}).g || '';
@@ -293,7 +293,7 @@ function render() {
     <div class="grid"><div><label>ناوی کۆنگرە</label>${inp('info.name')}</div><div><label>بەروار</label>${inp('info.date', '', 'date')}</div><div><label>شوێن / هۆڵ</label>${inp('info.place', 'ناوی هۆڵ و شار')}</div>
     <div><label>کاتی دەستپێک</label>${inp('info.start', '', 'time')}</div><div><label>کاتی کۆتایی</label>${inp('info.end', '', 'time')}</div></div>
     <h3 style="font-size:16px;margin:14px 0 6px">لیژنەی باڵای ئامادەکاری کۆنگرە</h3>
-    <div class="grid"><div><label>سەرۆکی لیژنە</label>${inp('info.chair', 'ناو')}</div><div><label>ئەندام</label>${inp('info.m1', 'ناو')}</div><div><label>ئەندام</label>${inp('info.m2', 'ناو')}</div></div>
+    <div class="grid"><div><label>سەرۆکی لیژنە</label>${inp('info.chair', 'ناو', 'text', 'mem')}</div><div><label>ئەندام</label>${inp('info.m1', 'ناو', 'text', 'mem')}</div><div><label>ئەندام</label>${inp('info.m2', 'ناو', 'text', 'mem')}</div></div>
     <div style="margin-top:10px"><label>پوختەیەک لەسەر ڕۆژی کۆنگرە</label>${area('info.notes', 'کەشوهەوای کۆنگرە، ڕووداوە گرنگەکان، میوانان…')}</div></div>
 
   <div class="card"><h2>٢. بەرنامە و کارەکانی ڕۆژی کۆنگرە</h2><p class="hint">هەر بڕگەیەکی بەرنامەکە لە هێڵێکدا.</p>
