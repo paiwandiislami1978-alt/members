@@ -85,18 +85,28 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
 }
 .hide{display:none!important}
 #sync{font-size:14px}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 18px}
+.brand img{width:64px;height:64px;border-radius:50%;flex:none}
+.brand .bt{text-align:center}
+.brand .bt b{display:block;font-size:17px;color:var(--ink)}
+.brand .bt span{display:block;font-size:13px;color:var(--muted)}
+.brand .bt .cg{color:#2dd4bf;font-weight:700;margin-top:3px;font-size:14px}
+#lock .brand{padding:0 0 14px}
+#lock .brand img{width:56px;height:56px}
 </style>
 </head>
 <body>
 <div id="lock">
   <div class="card">
-    <h2 style="margin-top:0">🔒 سەرپەرشتی ئامادەبوون</h2>
+    <div class="brand"><img src="logo.png" alt="لۆگۆ"><div class="bt"><b>بزووتنەوەی پەیوەندی ئیسلامی کوردستان</b><span>حركة الرابطة الاسلامية الكوردستانية</span></div></div>
+    <h2 style="margin-top:0">🔒 سەرپەرشتیاری کۆنگرە</h2>
     <p class="muted">وشەی نهێنی ئەپەکە بنووسە (یەک جار).</p>
     <input id="pw" type="password" placeholder="وشەی نهێنی">
     <button id="pwBtn">کردنەوە</button>
     <div id="pwMsg" class="muted" style="margin-top:10px"></div>
   </div>
 </div>
+<div class="brand"><img src="logo.png" alt="لۆگۆ"><div class="bt"><b>بزووتنەوەی پەیوەندی ئیسلامی کوردستان</b><span>حركة الرابطة الاسلامية الكوردستانية</span><span class="cg">سەرپەرشتیاری ئامادەکاری کۆنگرە</span></div></div>
 <header>
   <h1>📋 سەرپەرشتی ئامادەبوونی کۆنگرە</h1>
   <button onclick="location.href='./'">📷 کامێرا</button>
