@@ -307,8 +307,9 @@ function render() {
     <button data-add="bylaws" data-tpl="bylaw">➕ بابەتی نوێ</button></div>
 
   <div class="card" id="s4"><h2>٤. دەنگدان بۆ پۆستی ڕابەری گشتی</h2>
-    <div class="grid"><div><label>شێوازی دەنگدان</label>${sel('leader.method', ['نهێنی', 'ئاشکرا'])}</div><div><label>ژمارەی دەنگدەران</label>${inp('leader.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('leader.invalid', '0', 'number')}</div><div><label>دەنگی سپی</label>${inp('leader.blank', '0', 'number')}</div></div>
-    <h3 style="font-size:16px;margin:12px 0 4px">کاندیدان</h3>${candTable('leader.cands')}<div id="rLeader" class="res"></div></div>
+    <h3 style="font-size:16px;margin:0 0 4px">کاندیدان</h3>${candTable('leader.cands')}
+    <div class="grid" style="margin-top:12px"><div><label>شێوازی دەنگدان</label>${sel('leader.method', ['نهێنی', 'ئاشکرا'])}</div><div><label>ژمارەی دەنگدەران</label>${inp('leader.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('leader.invalid', '0', 'number')}</div><div><label>دەنگی سپی</label>${inp('leader.blank', '0', 'number')}</div></div>
+    <div id="rLeader" class="res"></div></div>
 
   <div class="card" style="padding:10px 14px"><b>🪑 کۆی کورسییەکانی ئەنجومەنی سەرکردایەتی: 23</b> — 14 کورسی بۆ ئەندامانی ئەنجومەن (بەشی ٥) + 9 کورسی بۆ بەرپرسی مەڵبەندەکان (بەشی ٦) + 2 کورسی یەدەگ</div>
   <div class="card" id="s5"><h2>٥. لیستی ئەندامانی ئەنجومەنی سەرکردایەتی</h2>
