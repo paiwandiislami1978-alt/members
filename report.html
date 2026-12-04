@@ -234,6 +234,50 @@ function finalCards(f) {
 function finalPrint(f) {
   let k = 0; return `${leaderBar(f.leader)}<div class="pg">${finalItems(f).map(x => { const ph = photoOf(x.n); return `<div class="pc${x.rs ? ' rs' : ''}"><span class="n">${x.rs ? 'ی' + x.rs : ++k}</span>${ph ? `<img src="${ph}" alt="">` : '<div class="ni"></div>'}<b>${esc(x.n)}</b>${esc(x.t)}<div class="v">${x.v} دەنگ</div></div>`; }).join('')}</div>`;
 }
+function finalWordRows() {
+  const F = finalRes(), c = councilRes(), l = leaderRes(), HR = headsRes();
+  const hb = HR.base || N(R.council.voters);
+  const rows = [];
+  if (F.leader) rows.push({ t: '👑 ڕابەری گشتی', n: F.leader.n, v: F.leader.v, p: pct(F.leader.v, l.valid || 1) });
+  F.council.forEach(x => rows.push({ t: 'ئەندامی ئەنجومەنی سەرکردایەتی', n: x.n, v: x.v, p: pct(x.v, c.voters || 1) }));
+  F.heads.forEach(x => { const sg = (HR.byG[x.g] || []).reduce((a, y) => a + y.v, 0); rows.push({ t: x.g || 'بەرپرسی مەڵبەند', n: x.n, v: x.v, p: pct(x.v, hb || sg || 1) }); });
+  F.reserve.forEach((x, i) => rows.push({ t: `کورسی یەدەگ ${i + 1}`, n: x.n, v: x.v, p: pct(x.v, c.voters || 1) }));
+  return rows;
+}
+function makeFinalWord() {
+  const rows = finalWordRows();
+  if (!rows.length) { alert('⚠️ هێشتا هیچ ئەنجامێکی کۆتایی تۆمار نەکراوە — سەرەتا دەنگەکان بنووسە.'); return; }
+  const I = R.info;
+  const trs = rows.map((r, i) => {
+    const ph = r.v > 0 ? photoOf(r.n) : '';
+    return `<tr><td style="text-align:center">${i + 1}</td><td style="text-align:center">${ph ? `<img src="${ph}" width="60" height="60" style="object-fit:cover">` : ''}</td><td><b>${esc(r.n)}</b></td><td>${esc(r.t)}</td><td style="text-align:center">${r.v}</td><td style="text-align:center">${r.p}%</td></tr>`;
+  }).join('');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>لیستی کۆتایی</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page{size:21cm 29.7cm;margin:2cm}
+body{font-family:'Noto Sans Arabic','Arial',sans-serif;direction:rtl}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #333;padding:6px 8px;font-size:12pt;text-align:right}
+th{background:#d9f2ee;font-weight:bold;text-align:center}
+h1{color:#0f766e;font-size:18pt;text-align:center;margin-bottom:2px}
+h3{color:#444;font-size:11pt;text-align:center;font-weight:normal;margin-top:0}
+</style></head>
+<body>
+<h1>لیستی کۆتایی دەرچووانی ئەنجومەنی سەرکردایەتی</h1>
+<h3>${esc(I.name)}${I.date ? ' — ' + esc(I.date) : ''}</h3>
+<table>
+<tr><th style="width:6%">ژ</th><th style="width:12%">وێنە</th><th>ناوی کاندید</th><th>پۆست / مەڵبەند</th><th style="width:10%">ژمارەی دەنگ</th><th style="width:10%">ڕێژە</th></tr>
+${trs}
+</table>
+</body></html>`;
+  const blob = new Blob(['﻿', html], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `liste-kotayi-kongre-${I.date || 'x'}.doc`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
 function leaderRes() {
   const L = R.leader, voters = N(L.voters), valid = Math.max(0, voters - N(L.invalid) - N(L.blank)), rk = rank(L.cands), sum = rk.reduce((a, c) => a + c.v, 0);
   return { voters, valid, rk, sum, win: rk[0], second: rk[1] };
@@ -332,6 +376,7 @@ function render() {
     <div style="margin-top:10px">${headsTable()}</div><div id="rHeads" class="res"></div></div>
 
   <div class="card" id="s6b"><h2>🏆 ئەنجامی کۆتایی — 23 کورسی و 2 کورسی یەدەگ</h2><p class="hint">خۆکارانە ڕیز دەکرێت بە وێنەوە: سەرەتا 👑 ڕابەری گشتی بە تەنها لەسەرووی هەمووانەوە، پاشان ئەو 14 کەسەی زۆرترین دەنگیان هێناوە، پاشان 9 بەرپرسی مەڵبەندەکان (براوەی هەر مەڵبەندێک بەپێی دەنگ)، پاشان 2 یەدەگ (کاندیدی 15 و 16ی ئەنجومەن).</p>
+    <button id="makeWord" class="pri" style="margin-bottom:10px">📄 داگرتنی لیستی کۆتایی بە Word (ناو + دەنگ + وێنە + ڕێژە)</button>
     <div id="rFinal"></div></div>
 
   <div class="card"><h2>٧. هەڵسەنگاندن و پێشنیار</h2><p class="hint">ڕاپۆرتەکە خۆی هەڵسەنگاندنێکی ژمارەیی دەنووسێت؛ ئێرە بۆ بۆچوونی لیژنەیە.</p>
@@ -351,6 +396,7 @@ $('app').addEventListener('change', e => { const p = e.target.dataset.p; if (!p)
 $('app').addEventListener('click', e => {
   const t = e.target;
   if (t.dataset.go) { $(t.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (t.id === 'makeWord') { makeFinalWord(); return; }
   if (t.id === 'refAtt') { pullAtt().then(render); return; }
   if (t.dataset.add) { getList(t.dataset.add).push(TPL[t.dataset.tpl]()); persist(); render(); return; }
   if (t.dataset.del) { const p = t.dataset.del, i = +p.split('.').pop(), lp = p.slice(0, p.lastIndexOf('.')); getList(lp).splice(i, 1); persist(); render(); return; }
