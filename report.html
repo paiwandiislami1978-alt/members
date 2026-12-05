@@ -152,6 +152,7 @@ const blank = () => ({
   agenda: [{ t: '', title: 'دەستپێک و خوێندنەوەی ئایەتێک لە قورئانی پیرۆز', who: '', note: '' }],
   bylaws: [{ title: 'پەیڕەوی ناوخۆ', method: 'ئاشکرا', yes: '', no: '', abs: '' }],
   leader: { method: 'نهێنی', voters: '', invalid: '', blank: '', cands: [{ n: '', v: '' }] },
+  reg: { council: [{ n: '', nk: '' }], suli: [{ n: '', nk: '' }] },
   council: { seats: '14', voters: '', invalid: '', cands: [{ n: '', v: '' }] },
   branches: {},
   heads: HEADS0(),
@@ -159,6 +160,9 @@ const blank = () => ({
 });
 let R = Object.assign(blank(), load(KEY, {}));
 if (!R.heads) R.heads = HEADS0();
+  if (!R.reg) R.reg = { council: [{ n: '', nk: '' }], suli: [{ n: '', nk: '' }] };
+  if (!R.reg.council) R.reg.council = [{ n: '', nk: '' }];
+  if (!R.reg.suli) R.reg.suli = [{ n: '', nk: '' }];
 R.council.seats = '14'; R.heads.seats = '9';
 if (!R.v2) { if (R.council.seats === '') R.council.seats = '14'; R.v2 = 1; }
 const N = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
@@ -190,6 +194,15 @@ function photoOf(n) {
   return e ? e[1] : '';
 }
 function phStat() { const n = Object.keys(PH).length; $('phBtn').textContent = n ? `🖼 وێنەکان ✓` : '🖼 وێنەکان'; $('phBtn').className = n ? '' : 'y'; $('phBtn').title = n ? `${n} وێنە ئامادەیە` : 'فایلی endamekan-kongre13.json هەڵبژێرە'; }
+function regTable(path, addLabel){
+  var list=getP(R,path)||[];
+  var rows='';
+  for(var i=0;i<list.length;i++){
+    var c=list[i]||{}, ph=photoOf(c.n);
+    rows+='<tr><td class="muted">'+(i+1)+'</td><td class="phc">'+(ph?'<img src="'+ph+'" alt="">':'')+'</td><td>'+inp(path+'.'+i+'.n','ناو بنووسە یان هەڵبژێرە','text','mem')+'</td><td>'+inp(path+'.'+i+'.nk','نازناو')+'</td><td><button class="x" data-del="'+path+'.'+i+'" title="سڕینەوە">✕</button></td></tr>';
+  }
+  return '<table><tr><th style="width:34px">ژ</th><th style="width:80px">وێنە</th><th>ناوی کاندید</th><th>نازناو</th><th></th></tr>'+rows+'</table><button data-add="'+path+'" data-tpl="cand">➕ '+(addLabel||'کاندیدی نوێ')+'</button>';
+}
 function candTable(path) {
   const list = getP(R, path);
   return `<p class="hint" style="margin:0 0 6px">✏️ دەتوانیت ناو و ژمارەی دەنگ هەر کاتێک بگۆڕیت — بۆ سڕینەوەی کاندید ✕ دابگرە.</p><table><tr><th style="width:34px">ژ</th><th style="width:80px">وێنە</th><th>ناوی کاندید</th><th>ژمارەی دەنگ</th><th style="width:150px">ڕێژە</th><th></th></tr>${list.map((c, i) => `<tr><td class="muted">${i + 1}</td><td class="phc" data-ph="${path}" data-i="${i}"></td><td>${inp(`${path}.${i}.n`, 'ناو بنووسە یان هەڵبژێرە')}</td><td class="num">${inp(`${path}.${i}.v`, '0', 'number')}</td><td data-pc="${path}" data-i="${i}" style="font-size:14px;white-space:nowrap"></td><td><button class="x" data-del="${path}.${i}" title="سڕینەوەی کاندید">✕</button></td></tr>`).join('')}</table>
@@ -365,6 +378,8 @@ function render() {
     <h3 style="font-size:16px;margin:0 0 4px">کاندیدان</h3>${candTable('leader.cands')}
     <div class="grid" style="margin-top:12px"><div><label>شێوازی دەنگدان</label>${sel('leader.method', ['نهێنی', 'ئاشکرا'])}</div><div><label>ژمارەی دەنگدەران</label>${inp('leader.voters', '0', 'number')}</div><div><label>دەنگی پووچەڵ</label>${inp('leader.invalid', '0', 'number')}</div><div><label>دەنگی سپی</label>${inp('leader.blank', '0', 'number')}</div></div>
     <div id="rLeader" class="res"></div></div>
+
+  <div class='card' id='s4reg'><h2>🧾 کاندیدان (بۆ ئاگاداری — ناوەکان ناچنە ئەنجامی کۆتایی)</h2><p class='hint'>تەنها وێنە و ناو و نازناو — بەبێ ژمارەی دەنگ و ڕێژە؛ هیچ کام لەمانە ناچێتە ناو ئەنجامی کۆتایی.</p><h3 style='font-size:16px;margin:12px 0 4px'>کاندید بۆ ئەندامیەتی ئەنجومەنی سەرکردایەتی</h3>${regTable('reg.council')}<h3 style='font-size:16px;margin:18px 0 4px'>کاندید بۆ پۆستی بەرپرسی مەڵبەندی سلێمانی</h3>${regTable('reg.suli')}</div>
 
   <div class="card" style="padding:10px 14px"><b>🪑 کۆی کورسییەکانی ئەنجومەنی سەرکردایەتی: 23</b> — 14 کورسی بۆ ئەندامانی ئەنجومەن (بەشی ٥) + 9 کورسی بۆ بەرپرسی مەڵبەندەکان (بەشی ٦) + 2 کورسی یەدەگ</div>
   <div class="card" id="s5"><h2>٥. لیستی ئەندامانی ئەنجومەنی سەرکردایەتی</h2>
