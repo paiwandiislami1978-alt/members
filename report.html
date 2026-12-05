@@ -194,6 +194,19 @@ function photoOf(n) {
   return e ? e[1] : '';
 }
 function phStat() { const n = Object.keys(PH).length; $('phBtn').textContent = n ? `🖼 وێنەکان ✓` : '🖼 وێنەکان'; $('phBtn').className = n ? '' : 'y'; $('phBtn').title = n ? `${n} وێنە ئامادەیە` : 'فایلی endamekan-kongre13.json هەڵبژێرە'; }
+function candsBody(){
+  function tbl(list, withCenter){
+    var arr=(list||[]).filter(function(c){return (c.n||'').trim();});
+    var rows=arr.map(function(c,i){
+      var ph=photoOf(c.n);
+      return '<tr><td>'+(i+1)+'</td><td>'+(ph?'<img src="'+ph+'" style="width:54px;height:54px;object-fit:cover;border-radius:6px">':'')+'</td><td>'+esc(c.n)+'</td><td>'+esc(c.nk||'')+'</td>'+(withCenter?'<td>'+esc(c.g||'')+'</td>':'')+'</tr>';
+    }).join('');
+    if(!rows) return '<p>هیچ کاندیدێک تۆمار نەکراوە.</p>';
+    return '<table><tr><th style="width:34px">ژ</th><th style="width:64px">وێنە</th><th>ناوی کاندید</th><th>نازناو</th>'+(withCenter?'<th>مەڵبەند</th>':'')+'</tr>'+rows+'</table>';
+  }
+  var reg=R.reg||{council:[],suli:[]};
+  return '<h2>کاندید بۆ ئەندامیەتی ئەنجومەنی سەرکردایەتی</h2>'+tbl(reg.council,false)+'<h2 style="margin-top:8mm">کاندید بۆ پۆستی بەرپرسی مەڵبەندەکان</h2>'+tbl(reg.suli,true);
+}
 function regTable(path, addLabel, centers){
   var list=getP(R,path)||[];
   var ce=!!centers;
@@ -522,6 +535,7 @@ function makeReport() {
     ${E.strong ? `<h2>خاڵە بەهێزەکان</h2><div class="box">${esc(E.strong)}</div>` : ''}${E.weak ? `<h2>خاڵە لاوازەکان و کێشەکان</h2><div class="box">${esc(E.weak)}</div>` : ''}${E.recs ? `<h2>پێشنیار بۆ داهاتوو</h2><div class="box">${esc(E.recs)}</div>` : ''}
     <h2 style="margin-top:10mm">لیژنەی باڵای ئامادەکاری کۆنگرە</h2>
     <div class="sig"><div>سەرۆکی لیژنە<br>${esc(I.chair)}</div><div>ئەندام<br>${esc(I.m1)}</div><div>ئەندام<br>${esc(I.m2)}</div></div>`);
+  h += sec('لیستی کاندیدان', candsBody());
   $('printArea').innerHTML = h;
   setTimeout(() => window.print(), 500);
 }
