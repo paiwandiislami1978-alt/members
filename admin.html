@@ -101,6 +101,12 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
 #mem .mc img,#mem .mc .ph0{width:80px;height:94px;border-radius:8px;display:block;margin:0 auto 4px;object-fit:cover}
 #mem .mc b{font-size:13px;display:block;line-height:1.35}#mem .mc small{color:var(--muted);font-size:11px}
 #mem .mc .cd,#md .cd{font-family:monospace;direction:ltr;color:var(--acc)}
+#groups .gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+#groups .gc{background:#0b1118;border-radius:10px;padding:6px;display:flex;align-items:center;gap:10px;text-align:right;cursor:pointer}#groups .gi{flex:1}#groups .gc.in{outline:2px solid var(--ok)}
+#groups .gc img,#groups .gc .ph0{width:70px;height:82px;border-radius:8px;display:block;flex:none;object-fit:cover}
+#groups .gc b{font-size:14px;display:block;line-height:1.35;color:var(--ink)}
+#groups .gc .cd{font-family:monospace;direction:ltr;color:var(--acc);font-size:12px}
+#groups .gc .qs{background:#fff;border-radius:6px;padding:2px;display:inline-block;flex:none}#groups .gc .qs svg{width:64px;height:64px;display:block}
 #md{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10;display:flex;align-items:center;justify-content:center;padding:14px}
 #md .box{background:var(--card);border-radius:16px;padding:16px;max-width:360px;width:100%;text-align:center}
 #md img,#md .ph0{width:150px;height:175px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 8px}
@@ -247,7 +253,7 @@ function render() {
   $('groups').innerHTML = Object.keys(G).sort((a, b) => a.localeCompare(b)).map(g => {
     const x = G[g], w = Math.round(x.inn * 100 / x.all);
     return `<tr class="g" data-g="${esc(g)}"><td>${open[g] ? '▾' : '▸'} ${esc(g)}</td><td style="width:30%"><div class="bar"><i style="width:${w}%"></i></div></td><td class="n">${x.inn} / ${x.all}</td></tr>` +
-      (open[g] ? `<tr><td colspan="3" class="rem">${x.rem.length ? '⏳ ماون (' + x.rem.length + '):<ol class="reml">' + x.rem.sort((a, b) => a.localeCompare(b)).map(k => '<li data-k="' + esc(k) + '" style="cursor:pointer">' + esc(k) + '</li>').join('') + '</ol>' : '✅ هەموو ئامادەن'}</td></tr>` : '');
+      (open[g] ? `<tr><td colspan="3" class="rem">${x.rem.length ? '⏳ ماون (' + x.rem.length + '):<ol class="reml">' + x.rem.sort((a, b) => a.localeCompare(b)).map(k => '<li data-k="' + esc(k) + '" style="cursor:pointer">' + esc(k) + '</li>').join('') + '</ol>' : '✅ هەموو ئامادەن'}${gridOf(g)}</td></tr>` : '');
   }).join('');
   const byK = Object.fromEntries(S.people.map(p => [p.k, p.g]));
   const recent = Object.entries(att).sort((a, b) => (b[1].t || '').localeCompare(a[1].t || ''));
@@ -260,8 +266,14 @@ function render() {
     $('hero').innerHTML = `${img(k)}<div><span class="muted">✅ دوایین هاتوو</span><b>${esc(k)}</b><span class="muted">${esc(byK[k] || '')}</span><div class="t">${esc((v.t || '').slice(11, 19))}</div></div>`;
   } else $('hero').classList.add('hide');
 }
-$('groups').onclick = e => { const li = e.target.closest('li[data-k]'); if (li) { showMem(li.dataset.k); return; } const tr = e.target.closest('tr.g'); if (!tr) return; open[tr.dataset.g] = !open[tr.dataset.g]; render(); };
+$('groups').onclick = e => { const li = e.target.closest('li[data-k]'); const gc = e.target.closest('.gc[data-k]'); if (gc) { showMem(gc.dataset.k); return; } if (li) { showMem(li.dataset.k); return; } const tr = e.target.closest('tr.g'); if (!tr) return; open[tr.dataset.g] = !open[tr.dataset.g]; render(); };
 
+const qc = {};
+const qrOf = c => qc[c] || (qc[c] = (() => { try { const q = qrcode(0, 'M'); q.addData(c); q.make(); return q.createSvgTag(3, 1); } catch { return esc(c); } })());
+function gridOf(g) {
+  const L = S.people.filter(p => p.g === g);
+  return '<div class="gm">' + L.map(p => `<div class="gc${att[p.k] ? ' in' : ''}" data-k="${esc(p.k)}">${img(p.k)}<div class="gi"><b>${esc(p.k)}</b><div class="cd">${esc(p.c)}${att[p.k] ? ' ✅' : ''}</div></div><div class="qs">${qrOf(p.c)}</div></div>`).join('') + '</div>';
+}
 function showMem(k) {
   const p = S.people.find(x => x.k === k); if (!p) return;
   let qs = ''; try { const q = qrcode(0, 'M'); q.addData(p.c); q.make(); qs = q.createSvgTag(6, 2); } catch { qs = esc(p.c); }
