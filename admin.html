@@ -93,6 +93,18 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
 .brand .bt .cg{color:#2dd4bf;font-weight:700;margin-top:3px;font-size:14px}
 #lock .brand{padding:0 0 14px}
 #lock .brand img{width:56px;height:56px}
+#mem{position:fixed;inset:0;background:var(--bg);z-index:8;overflow:auto;padding:12px}
+#mem .mb{position:sticky;top:0;background:var(--bg);padding:6px 0;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+#mem input,#mem select{font:inherit;padding:9px;border-radius:8px;border:1px solid #2a3a4a;background:#0b1118;color:var(--ink)}
+#mem .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+#mem .mc{background:var(--card);border-radius:12px;padding:8px;text-align:center;cursor:pointer}
+#mem .mc img,#mem .mc .ph0{width:80px;height:94px;border-radius:8px;display:block;margin:0 auto 4px;object-fit:cover}
+#mem .mc b{font-size:13px;display:block;line-height:1.35}#mem .mc small{color:var(--muted);font-size:11px}
+#mem .mc .cd,#md .cd{font-family:monospace;direction:ltr;color:var(--acc)}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10;display:flex;align-items:center;justify-content:center;padding:14px}
+#md .box{background:var(--card);border-radius:16px;padding:16px;max-width:360px;width:100%;text-align:center}
+#md img,#md .ph0{width:150px;height:175px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 8px}
+#md .qq{background:#fff;border-radius:12px;padding:10px;display:inline-block;margin-top:8px}#md .qq svg{width:170px;height:170px;display:block}
 </style>
 </head>
 <body>
@@ -111,6 +123,7 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
   <h1>📋 سەرپەرشتی ئامادەبوونی کۆنگرە</h1>
   <button onclick="location.href='./'">📷 کامێرا</button>
   <span id="sync" class="muted"></span>
+  <button id="memBtn" style="background:#2563eb;color:#fff">👥 ئەندامان</button>
   <button id="csv">⬇ Excel</button>
   <button id="reset" style="background:#7a1f1f;color:#fff">🗑 سڕینەوەی هەموو ئامادەبووان</button>
   <button id="fs">⛶ پڕ بە شاشە</button>
@@ -152,6 +165,8 @@ tr.g{cursor:pointer}tr.g:hover{background:#1d2b39}
   </aside>
 </main>
 <div id="printArea"></div>
+<div id="mem" class="hide"><div class="mb"><button id="memX">✕ داخستن</button><input id="memQ" type="search" placeholder="🔎 گەڕان بە ناو یان کۆد…" style="flex:1"><select id="memG"><option value="">هەموو گروپەکان</option></select><span id="memN" class="muted"></span></div><div class="gr" id="memL"></div></div>
+<div id="md" class="hide"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 (async () => {
@@ -173,7 +188,7 @@ async function decryptRaw(pw, file) {
 async function unlock(pw) {
   const f = await (await fetch('members.enc?x=' + Date.now(), { cache: 'no-store' })).json();
   const d = await decryptRaw(pw, f);
-  const people = d.m.map(([n, gi, sc, dup]) => { const g = d.groups[gi]; return { k: dup ? `${n} — ${g}` : n, g }; });
+  const people = d.m.map(([n, gi, sc, dup], i) => { const g = d.groups[gi]; return { k: dup ? `${n} — ${g}` : n, g, i, c: 'K13-' + (i + 1) }; });
   let cfg = {};
   try { const r = await fetch('config.enc?x=' + Date.now(), { cache: 'no-store' }); if (r.ok) cfg = await decryptRaw(pw, await r.json()); } catch {}
   return { people, api: cfg.api, token: cfg.token };
@@ -232,7 +247,7 @@ function render() {
   $('groups').innerHTML = Object.keys(G).sort((a, b) => a.localeCompare(b)).map(g => {
     const x = G[g], w = Math.round(x.inn * 100 / x.all);
     return `<tr class="g" data-g="${esc(g)}"><td>${open[g] ? '▾' : '▸'} ${esc(g)}</td><td style="width:30%"><div class="bar"><i style="width:${w}%"></i></div></td><td class="n">${x.inn} / ${x.all}</td></tr>` +
-      (open[g] ? `<tr><td colspan="3" class="rem">${x.rem.length ? '⏳ ماون (' + x.rem.length + '):<ol class="reml">' + x.rem.sort((a, b) => a.localeCompare(b)).map(k => '<li>' + esc(k) + '</li>').join('') + '</ol>' : '✅ هەموو ئامادەن'}</td></tr>` : '');
+      (open[g] ? `<tr><td colspan="3" class="rem">${x.rem.length ? '⏳ ماون (' + x.rem.length + '):<ol class="reml">' + x.rem.sort((a, b) => a.localeCompare(b)).map(k => '<li data-k="' + esc(k) + '" style="cursor:pointer">' + esc(k) + '</li>').join('') + '</ol>' : '✅ هەموو ئامادەن'}</td></tr>` : '');
   }).join('');
   const byK = Object.fromEntries(S.people.map(p => [p.k, p.g]));
   const recent = Object.entries(att).sort((a, b) => (b[1].t || '').localeCompare(a[1].t || ''));
@@ -245,7 +260,29 @@ function render() {
     $('hero').innerHTML = `${img(k)}<div><span class="muted">✅ دوایین هاتوو</span><b>${esc(k)}</b><span class="muted">${esc(byK[k] || '')}</span><div class="t">${esc((v.t || '').slice(11, 19))}</div></div>`;
   } else $('hero').classList.add('hide');
 }
-$('groups').onclick = e => { const tr = e.target.closest('tr.g'); if (!tr) return; open[tr.dataset.g] = !open[tr.dataset.g]; render(); };
+$('groups').onclick = e => { const li = e.target.closest('li[data-k]'); if (li) { showMem(li.dataset.k); return; } const tr = e.target.closest('tr.g'); if (!tr) return; open[tr.dataset.g] = !open[tr.dataset.g]; render(); };
+
+function showMem(k) {
+  const p = S.people.find(x => x.k === k); if (!p) return;
+  let qs = ''; try { const q = qrcode(0, 'M'); q.addData(p.c); q.make(); qs = q.createSvgTag(6, 2); } catch { qs = esc(p.c); }
+  $('md').innerHTML = `<div class="box">${img(k)}<b style="font-size:20px;display:block">${esc(p.k)}</b><div class="muted">${esc(p.g)}</div><div class="cd" style="font-size:22px;margin-top:4px">${esc(p.c)}</div><div class="qq">${qs}</div><div style="margin-top:10px"><button id="mdX">داخستن</button></div></div>`;
+  $('md').classList.remove('hide'); $('mdX').onclick = () => $('md').classList.add('hide');
+}
+$('md').onclick = e => { if (e.target.id === 'md') $('md').classList.add('hide'); };
+function memRender() {
+  const t = $('memQ').value.trim().toLowerCase(), g = $('memG').value;
+  const L = S.people.filter(p => (!g || p.g === g) && (!t || p.k.toLowerCase().includes(t) || p.c.toLowerCase().includes(t)));
+  $('memN').textContent = L.length + ' / ' + S.people.length;
+  $('memL').innerHTML = L.map(p => `<div class="mc" data-k="${esc(p.k)}">${img(p.k)}<b>${esc(p.k)}</b><small>${esc(p.g)}</small><div class="cd">${esc(p.c)}</div></div>`).join('');
+}
+$('memBtn').onclick = () => {
+  if (!S) return;
+  if ($('memG').options.length < 2) [...new Set(S.people.map(p => p.g))].sort((a, b) => a.localeCompare(b)).forEach(g => { const o = document.createElement('option'); o.value = g; o.textContent = g; $('memG').appendChild(o); });
+  $('mem').classList.remove('hide'); memRender();
+};
+$('memX').onclick = () => $('mem').classList.add('hide');
+$('memQ').oninput = memRender; $('memG').onchange = memRender;
+$('memL').onclick = e => { const c = e.target.closest('.mc'); if (c) showMem(c.dataset.k); };
 $('fq').oninput = () => render();
 $('feed').onclick = async e => {
   const b = e.target.closest('button[data-del]'); if (!b) return;
